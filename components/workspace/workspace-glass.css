@@ -343,3 +343,23 @@
   outline: 2px solid var(--dw-primary);
   outline-offset: 2px;
 }
+
+
+/* Priority carries the same meaning in every workspace theme. */
+.dw-task-priority {
+  border: 1px solid #d9e0e5;
+  background: #e8ecef;
+  color: #5b636b;
+}
+
+.dw-task-priority[data-priority="2"] {
+  border-color: #ead7a4;
+  background: #f7eacc;
+  color: #7b5417;
+}
+
+.dw-task-priority[data-priority="3"] {
+  border-color: #eab3a6;
+  background: linear-gradient(130deg, #fce1d8, #ffede7);
+  color: #9f392c;
+}

@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Clock3, ListChecks } from "lucide-react";
+
+import { useScrollFade } from "@/lib/use-scroll-fade";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import TaskTimeRange from "./TaskTimeRange";
+import TaskPriorityBadge from "./TaskPriorityBadge";
 import { getListTasks } from "@/features/scheduling/api/scheduling-api";
 import type { TaskResponse } from "@/features/scheduling/types";
 
@@ -20,12 +23,6 @@ const statusLabels = new Map([
   ["cancelled", "已取消"],
 ]);
 
-const priorityLabels = new Map([
-  [1, "低优先级"],
-  [2, "普通优先级"],
-  [3, "高优先级"],
-]);
-
 function mergeTasks(preferred: TaskResponse[], incoming: TaskResponse[]) {
   const seen = new Set<string>();
   return [...preferred, ...incoming].filter((task) => {
@@ -38,7 +35,7 @@ function mergeTasks(preferred: TaskResponse[], incoming: TaskResponse[]) {
 export default function TaskList({ latestTask }: TaskListProps) {
   const [tasks, setTasks] = useState<TaskResponse[]>([]);
   const [loading, setLoading] = useState(true);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const { ref: scrollRef, style: scrollStyle } = useScrollFade<HTMLDivElement>();
 
   useEffect(() => {
     let cancelled = false;
@@ -73,7 +70,7 @@ export default function TaskList({ latestTask }: TaskListProps) {
   }, [latestTask]);
 
   return (
-    <Card className="dw-glass-panel h-full min-h-0 gap-3 rounded-[28px]">
+    <Card className="dw-glass-panel h-full min-h-0 gap-3 rounded-[28px] py-3">
       <CardHeader className="shrink-0">
         <CardTitle className="flex items-center gap-2 text-base text-zinc-800">
           <ListChecks className="size-4 dw-text-accent" />
@@ -88,6 +85,7 @@ export default function TaskList({ latestTask }: TaskListProps) {
           aria-label="最近创建任务列表"
           tabIndex={0}
           className="dw-recent-scroll h-full min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-2 dw-theme-focus"
+          style={scrollStyle}
         >
           {loading && tasks.length === 0 ? (
             <div className="space-y-3 py-2" role="status" aria-label="加载任务列表">
@@ -96,7 +94,7 @@ export default function TaskList({ latestTask }: TaskListProps) {
               <span className="sr-only">加载中...</span>
             </div>
           ) : tasks.length === 0 ? (
-            <div className="dw-glass-empty flex min-h-40 flex-col items-center justify-center gap-3 rounded-3xl border border-dashed px-4 text-center">
+            <div className="dw-glass-empty flex min-h-36 flex-col items-center justify-center gap-3 rounded-3xl border border-dashed px-4 text-center">
               <ListChecks className="size-7 text-zinc-300" />
               <p className="text-sm text-zinc-500">没有任务</p>
               <p className="text-xs leading-6 text-zinc-500">
@@ -106,7 +104,7 @@ export default function TaskList({ latestTask }: TaskListProps) {
           ) : (
             <ul className="space-y-2 p-0.5">
               {tasks.map((task) => (
-                <li key={task.id} className="dw-glass-inset dw-glass-selected rounded-3xl px-3 py-3">
+                <li key={task.id} className="dw-glass-inset dw-glass-selected rounded-3xl px-3 py-2">
                   <div className="flex items-center gap-2">
                     <p className="min-w-0 flex-1 truncate text-sm font-medium leading-5 text-zinc-900" title={task.title}>
                       {task.title}
@@ -118,9 +116,7 @@ export default function TaskList({ latestTask }: TaskListProps) {
                   </div>
                   <TaskTimeRange task={task} />
                   <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs leading-5">
-                    <span className="rounded-full bg-white/40 px-2 text-zinc-600">
-                      {priorityLabels.get(task.priority) ?? "未知优先级"}
-                    </span>
+                    <TaskPriorityBadge priority={task.priority} />
                     <span className="dw-task-status rounded-full px-2" data-status={task.status}>
                       {statusLabels.get(task.status) ?? "未知状态"}
                     </span>

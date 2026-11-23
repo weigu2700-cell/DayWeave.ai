@@ -18,8 +18,8 @@ import "./workspace-glass.css";
 
 function Brand() {
   return (
-    <div className="flex items-center gap-3 px-3 py-5">
-      <Flower2 className="size-8 dw-text-accent" strokeWidth={1.5} />
+    <div className="flex items-center gap-3 px-3 py-3">
+      <Flower2 className="size-7 dw-text-accent" strokeWidth={1.5} />
       <div>
         <p className="text-xl font-semibold tracking-widest text-zinc-900">有谱</p>
         <p className="mt-0.5 text-[11px] tracking-widest text-zinc-500">DayWeave</p>
@@ -40,11 +40,11 @@ function WorkspaceContent({ children }: { children: ReactNode }) {
     <div data-theme={theme} className="dw-workspace flex gap-2 min-h-dvh min-w-0 text-zinc-800 lg:h-dvh lg:overflow-hidden p-2">
       {/* 桌面端侧边栏 */}
       <aside className="
-      	dw-glass-panel dw-sidebar hidden w-60 shrink-0 flex-col gap-6
+      	dw-glass-panel dw-sidebar hidden w-54 shrink-0 flex-col gap-6
         px-4 py-3 rounded-[28px] lg:flex">
         <Brand />
         <AppSidebar />
-        <p className="dw-glass-divider border-t px-3 py-4 text-xs leading-6 text-zinc-500">
+        <p className="dw-glass-divider border-t px-3 py-3 text-xs leading-6 text-zinc-500">
           大小事慢慢安排，
           <br />
           日子就能从容一点。
@@ -53,7 +53,7 @@ function WorkspaceContent({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* 移动端顶栏 */}
-        <div className="dw-glass-panel flex min-h-16 items-center gap-3 rounded-full px-4 lg:hidden">
+        <div className="dw-glass-panel flex min-h-14 items-center gap-3 rounded-full px-4 lg:hidden">
           <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
             <SheetTrigger
               render={<Button variant="ghost" size="icon" className="dw-glass-quiet" aria-label="打开菜单" />}

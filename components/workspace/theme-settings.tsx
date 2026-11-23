@@ -9,7 +9,7 @@ export default function ThemeSettings() {
 
   return (
     <Dialog>
-      <DialogTrigger render={<Button variant="ghost" className="dw-glass-quiet h-11 rounded-full px-3 text-zinc-600" />}>
+      <DialogTrigger render={<Button variant="ghost" className="dw-glass-quiet h-11 rounded-full px-3 text-zinc-600 sm:h-10" />}>
         设置
       </DialogTrigger>
       <DialogContent data-theme={theme} className="dw-glass-dialog dw-theme-dialog w-[calc(100vw-2rem)] rounded-[32px]">
@@ -20,7 +20,7 @@ export default function ThemeSettings() {
         <fieldset className="space-y-2.5">
           <legend className="sr-only">选择主题</legend>
           {workspaceThemes.map((option) => (
-            <label key={option.id} className="dw-theme-option dw-glass-inset flex cursor-pointer items-center gap-3 rounded-3xl px-4 py-3" data-selected={theme === option.id}>
+            <label key={option.id} className="dw-theme-option dw-glass-inset flex cursor-pointer items-center gap-3 rounded-3xl px-4 py-2.5" data-selected={theme === option.id}>
               <input type="radio" name="workspace-theme" value={option.id} checked={theme === option.id} onChange={() => setTheme(option.id)} className="size-4 shrink-0 accent-[var(--dw-primary)]" />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-zinc-800">{option.name}</span>

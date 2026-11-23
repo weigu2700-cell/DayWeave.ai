@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 
-import { createTask, ApiError } from "../api/scheduling-api";
+import { ApiError } from "../../api/request";
+import {createTask} from "../api/scheduling-api"
 import type { TaskResponse } from "../types";
+import TaskPriorityBadge from "./TaskPriorityBadge";
 
 interface TaskCreateFormProps {
   onSuccess: (task: TaskResponse) => void;
@@ -93,7 +95,7 @@ export default function TaskCreateForm({
       noValidate
     >
       {/* 表单主体 */}
-      <div className="px-5 py-6 sm:px-7">
+      <div className="px-5 py-4 sm:px-7">
         <div className="grid gap-6 sm:grid-cols-2 sm:gap-8">
           {/* 左侧：基本信息 */}
           <section className="space-y-4">
@@ -144,9 +146,12 @@ export default function TaskCreateForm({
 
             {/* 优先级 */}
             <div className="space-y-1.5">
-              <label htmlFor="task-priority" className={labelClass}>
-                优先级
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="task-priority" className={labelClass}>
+                  优先级
+                </label>
+                <TaskPriorityBadge priority={priority} />
+              </div>
               <NativeSelect
                 id="task-priority"
                 value={priority}
@@ -221,7 +226,7 @@ export default function TaskCreateForm({
       </div>
 
       {/* 底部操作区 */}
-      <footer className="dw-glass-dialog-footer dw-glass-divider flex items-center justify-between gap-3 border-t px-5 py-4 sm:px-7">
+      <footer className="dw-glass-dialog-footer dw-glass-divider flex items-center justify-between gap-3 border-t px-5 py-3 sm:px-7">
         <p className="hidden text-sm text-zinc-500 sm:block">
           创建后可在任务列表中查看
         </p>

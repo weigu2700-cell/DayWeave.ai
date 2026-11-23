@@ -33,7 +33,7 @@ export function TaskCreateDialog({ onCreated }: TaskCreateDialogProps) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button className="dw-glass-primary h-11 gap-2 rounded-full px-4 text-white" />
+          <Button className="dw-glass-primary h-11 gap-2 rounded-full px-4 text-white sm:h-10" />
         }
       >
         <Plus className="size-4" />
@@ -41,7 +41,7 @@ export function TaskCreateDialog({ onCreated }: TaskCreateDialogProps) {
       </DialogTrigger>
 
       <DialogContent data-theme={theme} className="dw-glass-dialog flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-48px)] max-w-3xl flex-col overflow-y-auto rounded-[32px] p-0">
-        <DialogHeader className="dw-glass-dialog-header dw-glass-divider space-y-1 border-b px-5 py-5 pr-12 text-left sm:px-7">
+        <DialogHeader className="dw-glass-dialog-header dw-glass-divider space-y-1 border-b px-5 py-4 pr-12 text-left sm:px-7">
           <DialogTitle className="text-xl font-semibold tracking-tight text-zinc-900">
             创建新任务
           </DialogTitle>
