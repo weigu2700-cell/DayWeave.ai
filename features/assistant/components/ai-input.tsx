@@ -43,13 +43,13 @@ export default function AiInput() {
           onChange={(e) => setInputValue(e.target.value)}
           placeholder="今天想要做什么？"
           aria-label="今天想要做什么"
-          className="dw-glass-field h-12 rounded-full pr-14 pl-5 text-base sm:h-11"
+          className="h-12 rounded-full pr-14 pl-5 text-base sm:h-11"
         />
         <Button
           type="button"
           aria-label="发送"
           size="icon"
-          className="dw-glass-primary absolute top-0.5 right-0.5 size-11 rounded-full text-white sm:size-10"
+          className="absolute top-0.5 right-0.5 size-11 rounded-full text-white sm:size-10"
         >
           <ArrowUp className="size-4" />
         </Button>

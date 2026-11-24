@@ -9,12 +9,25 @@ import ThemeSettings from "@/components/workspace/theme-settings";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import AiInput from "@/features/assistant/components/ai-input";
 import { TaskCreateDialog } from "@/features/scheduling/components/TaskCreateDialog";
+import TaskEditDialog from "@/features/scheduling/components/TaskEditDialog";
 import TaskList from "@/features/scheduling/components/TaskList";
-import type { TaskResponse } from "@/features/scheduling/types";
+import type { TaskResponse, TaskConstraintsUpdateResponse } from "@/features/scheduling/types";
 import WeeklyAgenda from "@/features/scheduling/components/WeeklyAgenda";
 
 export default function WorkspaceHome() {
   const [latestTask, setLatestTask] = useState<TaskResponse | null>(null);
+
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+
+  function handleTaskSaved(task: TaskResponse, result?: TaskConstraintsUpdateResponse) {
+    setLatestTask(task);
+    setEditingTaskId(null);
+    if (result?.schedule_invalidated) {
+      toast.success("修改已保存，请重新安排任务", { description: result.cancelled_block_ids.length ? `原有的 ${result.cancelled_block_ids.length} 个时间块已取消。` : "当前任务需要重新安排时间。", duration: 6000 });
+    } else {
+      toast.success("修改已保存", { description: task.title });
+    }
+  }
 
   function handleTaskCreated(task: TaskResponse) {
     setLatestTask(task);
@@ -86,16 +99,17 @@ export default function WorkspaceHome() {
           </section>
 
           {/* 今天的安排 */}
-          <WeeklyAgenda />
+          <WeeklyAgenda taskRevision={latestTask} onEdit={setEditingTaskId} onTaskChanged={setLatestTask} />
 
           <AiInput />
         </div>
 
         {/* 最近创建 */}
         <aside className="min-h-0 min-w-0 xl:[contain:size]">
-          <TaskList latestTask={latestTask} />
+          <TaskList latestTask={latestTask} onEdit={setEditingTaskId} />
         </aside>
       </div>
+      {editingTaskId && <TaskEditDialog key={editingTaskId} taskId={editingTaskId} onClose={() => setEditingTaskId(null)} onSaved={handleTaskSaved} />}
     </article>
   );
 }

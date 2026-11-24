@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Clock3, ListChecks } from "lucide-react";
+import { Clock3, ListChecks, Pencil, Eye } from "lucide-react";
 
 import { useScrollFade } from "@/lib/use-scroll-fade";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import TaskTimeRange from "./TaskTimeRange";
 import TaskPriorityBadge from "./TaskPriorityBadge";
@@ -14,6 +15,7 @@ import type { TaskResponse } from "@/features/scheduling/types";
 
 interface TaskListProps {
   latestTask: TaskResponse | null;
+  onEdit?: (taskId: string) => void;
 }
 
 const statusLabels = new Map([
@@ -32,7 +34,7 @@ function mergeTasks(preferred: TaskResponse[], incoming: TaskResponse[]) {
   });
 }
 
-export default function TaskList({ latestTask }: TaskListProps) {
+export default function TaskList({ latestTask, onEdit }: TaskListProps) {
   const [tasks, setTasks] = useState<TaskResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const { ref: scrollRef, style: scrollStyle } = useScrollFade<HTMLDivElement>();
@@ -120,6 +122,10 @@ export default function TaskList({ latestTask }: TaskListProps) {
                     <span className="dw-task-status rounded-full px-2" data-status={task.status}>
                       {statusLabels.get(task.status) ?? "未知状态"}
                     </span>
+                    {onEdit && <Button type="button" variant="ghost" onClick={() => onEdit(task.id)} className="ml-auto h-9 gap-1.5 rounded-full px-3 text-xs text-zinc-600" aria-label={`${["pending", "in_progress"].includes(task.status) ? "编辑" : "查看"}任务：${task.title}`}>
+                      {["pending", "in_progress"].includes(task.status) ? <Pencil className="size-3" aria-hidden="true" /> : <Eye className="size-3" aria-hidden="true" />}
+                      {["pending", "in_progress"].includes(task.status) ? "编辑" : "查看"}
+                    </Button>}
                   </div>
                 </li>
               ))}

@@ -1,12 +1,16 @@
 import { getJSON } from "../../api/request";
-import type { AgendaItem } from "@/features/agenda/types";
+import type { AgendaItem, AgendaItemDTO } from "@/features/agenda/types";
 
-interface AgendaItemResponse {
-  id: string;
-  type: "task_block" | "calendar_event";
-  title: string;
-  start_time: string;
-  end_time: string;
+function toAgendaItem(dto: AgendaItemDTO): AgendaItem {
+  return {
+    id: dto.id,
+    type: dto.type,
+    title: dto.title,
+    startAt: dto.start_time,
+    endAt: dto.end_time,
+    taskId: dto.task_id,
+    taskStatus: dto.task_status,
+  };
 }
 
 export async function getAgendaItems(
@@ -18,15 +22,9 @@ export async function getAgendaItems(
     windows_end: end.toISOString(),
   });
 
-  const response = await getJSON<AgendaItemResponse[]>(
+  const response = await getJSON<AgendaItemDTO[]>(
     `/api/agenda?${query.toString()}`,
   );
 
-  return (response ?? []).map((item) => ({
-    id: item.id,
-    type: item.type,
-    title: item.title,
-    startAt: item.start_time,
-    endAt: item.end_time,
-  }));
+  return (response ?? []).map(toAgendaItem);
 }

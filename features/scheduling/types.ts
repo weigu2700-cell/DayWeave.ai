@@ -51,3 +51,31 @@ export interface TaskTimeBlockResponse {
   end_at: string;
   status: string;
 }
+
+export type TaskStatusUpdate =
+  | "in_progress"
+  | "completed"
+  | "cancelled";
+
+
+export interface TaskUpdateRequest {
+  title?: string;
+  description?: string | null;
+  priority?: 1 | 2 | 3;
+}
+
+export interface TaskConstraintsUpdateRequest {
+  estimated_minutes?: number;
+  earliest_start_at?: string | null;
+  preferred_end_at?: string | null;
+  deadline_at?: string | null;
+  allow_split?: boolean;
+}
+
+export interface TaskConstraintsUpdateResponse {
+  task: TaskResponse;
+  schedule_invalidated: boolean;
+  cancelled_block_ids: string[];
+}
+
+export type TaskEditRequest = TaskUpdateRequest & TaskConstraintsUpdateRequest;

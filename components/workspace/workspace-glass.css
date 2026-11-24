@@ -1,4 +1,4 @@
-/* Scoped to the workspace and its portals; shared shadcn primitives stay intact. */
+/* Workspace colors and variants for the shared glass material. */
 .dw-workspace,
 .dw-glass-dialog,
 .dw-glass-sheet {
@@ -10,11 +10,9 @@
   --dw-tint: #F5D3B9;
   --dw-cool: #DCE8F0;
   --dw-surface: #FFFCF8;
-  --dw-edge: rgba(255, 255, 255, 0.88);
   --dw-line: color-mix(in srgb, var(--dw-ink) 13%, transparent);
   --dw-focus: var(--dw-primary);
   --dw-glass-fill: linear-gradient(135deg, color-mix(in srgb, var(--dw-surface) 80%, transparent), color-mix(in srgb, var(--dw-surface) 40%, transparent));
-  --dw-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.36), 0 8px 32px -16px rgba(38, 65, 61, 0.21), 0 1px 3px rgba(38, 65, 61, 0.04);
   color-scheme: light;
   color: var(--dw-ink);
 }
@@ -28,19 +26,8 @@
     linear-gradient(130deg, var(--dw-base), var(--dw-surface));
 }
 
-.dw-glass-panel,
-.dw-glass-dialog,
-.dw-glass-sheet {
-  background: var(--dw-glass-fill);
-  border: 1px solid var(--dw-edge);
-  box-shadow: var(--dw-glass-shadow);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  backdrop-filter: blur(22px) saturate(145%);
-}
-
 .dw-sidebar {
-  background: linear-gradient(155deg, color-mix(in srgb, var(--dw-surface) 65%, transparent), color-mix(in srgb, var(--dw-surface) 24%, transparent));
-  box-shadow: var(--dw-glass-shadow), 0 18px 40px -26px rgba(45, 69, 62, 0.3);
+  --dw-glass-fill: linear-gradient(155deg, color-mix(in srgb, var(--dw-surface) 65%, transparent), color-mix(in srgb, var(--dw-surface) 24%, transparent));
 }
 
 .dw-glass-divider {
@@ -65,9 +52,9 @@
 
 .dw-glass-inset,
 .dw-glass-icon {
-  border: 1px solid rgba(255, 255, 255, 0.84);
+  border: 1px solid var(--dw-glass-edge);
   background: linear-gradient(130deg, rgba(255, 255, 255, 0.66), color-mix(in srgb, var(--dw-base) 32%, transparent));
-  box-shadow: inset 0 1px 0 #fff, 0 2px 6px -4px rgba(38, 65, 61, 0.16);
+  box-shadow: var(--dw-glass-control-shadow);
 }
 
 .dw-glass-icon,
@@ -80,117 +67,11 @@
   background: rgba(255, 255, 255, 0.16);
 }
 
-.dw-glass-skeleton {
-  background: rgba(109, 139, 127, 0.13);
-}
-
-.dw-composer {
-  box-shadow: var(--dw-glass-shadow), 0 12px 28px -23px rgba(24, 108, 80, 0.3);
-}
-
-.dw-glass-field {
-  border: 1px solid rgba(114, 139, 131, 0.2);
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.28));
-  box-shadow: inset 0 1px 3px rgba(53, 82, 71, 0.04), 0 1px 0 rgba(255, 255, 255, 0.9);
-  color: var(--dw-ink);
-  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
-}
-
-.dw-glass-field::placeholder {
-  color: var(--dw-muted);
-}
-
-/* NativeSelect attaches className to its wrapper, not to its select. */
-.dw-glass-field[data-slot="native-select-wrapper"] {
-  padding: 0;
-}
-
-.dw-glass-field[data-slot="native-select-wrapper"] > select {
-  height: 100%;
-  border: 0;
-  border-radius: inherit;
-  background: transparent;
-  color: inherit;
-  padding-left: 1rem;
-  box-shadow: none;
-}
-
-.dw-glass-field option {
-  color: var(--dw-ink);
-  background: var(--dw-surface);
-}
-
-.dw-glass-field:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--dw-primary) 38%, transparent);
-}
-
-.dw-glass-field:focus-visible,
-.dw-glass-field:has(select:focus-visible) {
-  border-color: var(--dw-focus);
-  outline: 0;
-  background-color: rgba(255, 255, 255, 0.65);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dw-primary) 15%, transparent), inset 0 1px 0 #fff;
-}
-
-.dw-glass-primary,
-.dw-glass-secondary,
-.dw-glass-quiet,
-.dw-glass-dialog [data-slot="dialog-close"],
-.dw-glass-sheet [data-slot="sheet-close"] {
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.82);
-  transition: background 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
-}
-
-.dw-glass-primary {
-  background: linear-gradient(150deg, var(--dw-primary), color-mix(in srgb, var(--dw-primary) 84%, black));
-  border-color: color-mix(in srgb, var(--dw-primary) 65%, transparent);
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 rgba(12, 73, 55, 0.23), 0 4px 10px -5px rgba(18, 92, 67, 0.45);
-}
-
-.dw-glass-primary:hover:not(:disabled) {
-  background: linear-gradient(150deg, color-mix(in srgb, var(--dw-primary) 90%, black), color-mix(in srgb, var(--dw-primary) 76%, black));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 5px 14px -5px rgba(18, 92, 67, 0.45);
-}
-
-.dw-glass-primary:active:not(:disabled) {
-  box-shadow: inset 0 2px 4px rgba(12, 60, 46, 0.23);
-}
-
-.dw-glass-secondary,
-.dw-glass-quiet,
-.dw-glass-dialog [data-slot="dialog-close"],
-.dw-glass-sheet [data-slot="sheet-close"] {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.73), rgba(255, 255, 255, 0.25));
-  box-shadow: inset 0 1px 0 #fff, 0 2px 5px -3px rgba(38, 65, 61, 0.19);
-  color: var(--dw-muted);
-}
-
-.dw-glass-secondary:hover:not(:disabled),
-.dw-glass-quiet:hover:not(:disabled),
-.dw-glass-dialog [data-slot="dialog-close"]:hover,
-.dw-glass-sheet [data-slot="sheet-close"]:hover {
-  background: rgba(255, 255, 255, 0.86);
-  border-color: #fff;
-  box-shadow: inset 0 1px 0 #fff, 0 3px 9px -4px rgba(38, 65, 61, 0.25);
-}
-
-.dw-glass-primary:focus-visible,
-.dw-glass-secondary:focus-visible,
-.dw-glass-quiet:focus-visible {
-  outline: 2px solid var(--dw-focus);
-  outline-offset: 3px;
-}
-
 .dw-glass-dialog {
   --dw-glass-fill: linear-gradient(135deg, color-mix(in srgb, var(--dw-surface) 93%, transparent), color-mix(in srgb, var(--dw-base) 85%, transparent));
   max-width: 48rem;
   scrollbar-width: thin;
   gap: 0;
-  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(255, 255, 255, 0.8), 0 28px 90px -30px rgba(32, 59, 49, 0.35), 0 3px 16px rgba(32, 59, 49, 0.08);
-  -webkit-backdrop-filter: blur(30px) saturate(145%);
-  backdrop-filter: blur(30px) saturate(145%);
 }
 
 .dw-glass-dialog-header {
@@ -209,24 +90,6 @@
 
 .dw-glass-sheet {
   --dw-glass-fill: linear-gradient(150deg, color-mix(in srgb, var(--dw-surface) 96%, transparent), color-mix(in srgb, var(--dw-base) 90%, transparent));
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .dw-glass-panel,
-  .dw-glass-dialog,
-  .dw-glass-sheet {
-    background: var(--dw-surface);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .dw-glass-panel,
-  .dw-glass-dialog,
-  .dw-glass-sheet {
-    background: var(--dw-surface);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

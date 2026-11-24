@@ -1,49 +1,92 @@
-"use client"
 
-import { useTheme } from "next-themes"
-import { Toaster as Sonner, type ToasterProps } from "sonner"
-import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
+"use client";
 
-const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
+import {
+  CircleCheck,
+  CircleX,
+  Info,
+  TriangleAlert,
+  LoaderCircle,
+  X,
+} from "lucide-react";
 
+import {
+  Toaster as Sonner,
+  type ToasterProps,
+} from "sonner";
+
+const Toaster = ({
+  toastOptions,
+  ...props
+}: ToasterProps) => {
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
-      className="toaster group"
+      theme="light"
+      position="top-right"
+      offset={24}
+      gap={10}
+      visibleToasts={3}
+      duration={3500}
+      closeButton
       icons={{
-        success: (
-          <CircleCheckIcon className="size-4" />
-        ),
-        info: (
-          <InfoIcon className="size-4" />
-        ),
-        warning: (
-          <TriangleAlertIcon className="size-4" />
-        ),
-        error: (
-          <OctagonXIcon className="size-4" />
-        ),
-        loading: (
-          <Loader2Icon className="size-4 animate-spin" />
-        ),
-      }}
-      style={
-        {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
-        } as React.CSSProperties
-      }
-      toastOptions={{
-        classNames: {
-          toast: "cn-toast",
-        },
+        success: <CircleCheck className="size-5 text-emerald-600" />,
+        error: <CircleX className="size-5 text-red-600" />,
+        info: <Info className="size-5 text-blue-600" />,
+        warning: <TriangleAlert className="size-5 text-amber-600" />,
+        loading: <LoaderCircle className="size-5 animate-spin text-zinc-500" />,
+        close: <X className="size-4" />,
       }}
       {...props}
-    />
-  )
-}
+      toastOptions={{
+        ...toastOptions,
+        unstyled: true,
 
-export { Toaster }
+        classNames: {
+          toast: "dw-glass-surface group pointer-events-auto isolate flex min-h-16 w-full items-center gap-3 overflow-hidden rounded-2xl py-3.5 pl-4 pr-11",
+
+          content: `
+            flex min-w-0 flex-1 flex-col gap-1
+          `,
+
+          title: `
+            text-sm font-medium
+            leading-5 tracking-tight
+            text-zinc-900
+          `,
+
+          description: `
+            text-xs leading-relaxed
+            text-zinc-500
+          `,
+
+          icon: `
+            flex size-6 shrink-0
+            items-center justify-center
+          `,
+
+          closeButton: `
+            absolute right-3 top-1/2
+            -translate-y-1/2
+            flex size-7 items-center justify-center
+
+            dw-glass-ghost rounded-full
+          `,
+
+          actionButton: `
+            dw-glass-primary shrink-0 rounded-full px-3 py-1.5
+            text-xs font-medium
+          `,
+
+          cancelButton: `
+            dw-glass-secondary shrink-0 rounded-full px-3 py-1.5
+            text-xs font-medium
+          `,
+
+          ...toastOptions?.classNames,
+        },
+      }}
+    />
+  );
+};
+
+export { Toaster };

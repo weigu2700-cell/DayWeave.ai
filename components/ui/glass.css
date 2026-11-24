@@ -1,0 +1,127 @@
+:root {
+  --dw-glass-edge: rgb(255 255 255 / 80%);
+  --dw-glass-shadow: 0 8px 30px -8px rgb(0 0 0 / 12%), inset 0 1px 0 rgb(255 255 255 / 90%);
+  --dw-glass-control-shadow: 0 2px 6px -4px rgb(0 0 0 / 20%), inset 0 1px 0 rgb(255 255 255 / 90%);
+  --dw-glass-backdrop: blur(24px) saturate(150%);
+}
+
+:is(.dw-glass-surface, .dw-glass-panel) {
+  background: var(--dw-glass-fill, rgb(255 255 255 / 65%));
+  border: 1px solid var(--dw-glass-edge);
+  box-shadow: var(--dw-glass-shadow);
+  -webkit-backdrop-filter: var(--dw-glass-backdrop);
+  backdrop-filter: var(--dw-glass-backdrop);
+}
+
+.dw-glass-footer {
+  border-color: var(--dw-line, rgb(24 24 27 / 12%));
+  background: rgb(255 255 255 / 25%);
+}
+
+.dw-glass-skeleton {
+  background: color-mix(in srgb, var(--dw-ink, #18181b) 11%, transparent);
+}
+
+.dw-glass-field {
+  border: 1px solid color-mix(in srgb, var(--dw-ink, #18181b) 16%, transparent);
+  background: rgb(255 255 255 / 55%);
+  box-shadow: var(--dw-glass-control-shadow);
+  color: var(--dw-ink, #18181b);
+}
+
+.dw-glass-field::placeholder {
+  color: var(--dw-muted, #52525b);
+}
+
+.dw-glass-field[data-slot="native-select-wrapper"] {
+  padding: 0;
+}
+
+.dw-glass-field[data-slot="native-select-wrapper"] > select {
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  padding-left: 1rem;
+  box-shadow: none;
+}
+
+.dw-glass-field option {
+  color: var(--dw-ink, #18181b);
+  background: var(--dw-surface, #fff);
+}
+
+:is(.dw-glass-field, .dw-glass-primary, .dw-glass-secondary, .dw-glass-quiet, .dw-glass-ghost) {
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, color 160ms ease, translate 160ms ease;
+}
+
+.dw-glass-field:focus-visible,
+.dw-glass-field:has(> select:focus-visible) {
+  border-color: var(--dw-focus, #52525b);
+  outline: 2px solid var(--dw-focus, #52525b);
+  outline-offset: 1px;
+}
+
+.dw-glass-field[aria-invalid="true"],
+.dw-glass-field:has(> select[aria-invalid="true"]) {
+  border-color: var(--destructive);
+  outline-color: var(--destructive);
+}
+
+.dw-glass-primary {
+  --dw-button-fill: var(--dw-primary, #27272a);
+  border: 1px solid color-mix(in srgb, var(--dw-button-fill) 68%, transparent);
+  background: linear-gradient(150deg, var(--dw-button-fill), color-mix(in srgb, var(--dw-button-fill) 84%, black));
+  color: #fff;
+  box-shadow: 0 3px 9px -5px color-mix(in srgb, var(--dw-button-fill) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / 42%);
+}
+
+.dw-glass-primary:hover:not(:disabled) {
+  --dw-button-fill: color-mix(in srgb, var(--dw-primary, #27272a) 88%, black);
+}
+
+:is(.dw-glass-secondary, .dw-glass-quiet) {
+  border: 1px solid var(--dw-glass-edge);
+  background: rgb(255 255 255 / 65%);
+  color: var(--dw-ink, #27272a);
+  box-shadow: var(--dw-glass-control-shadow);
+}
+
+:is(.dw-glass-secondary, .dw-glass-quiet):is(:hover, [aria-expanded="true"]):not(:disabled) {
+  background: rgb(255 255 255 / 88%);
+}
+
+.dw-glass-ghost {
+  color: var(--dw-muted, #52525b);
+}
+
+.dw-glass-ghost:hover:not(:disabled, .dw-glass-quiet) {
+  background-color: rgb(0 0 0 / 5%);
+  color: var(--dw-ink, #18181b);
+}
+
+:is(.dw-glass-primary, .dw-glass-secondary, .dw-glass-quiet, .dw-glass-ghost, [data-sonner-toast].dw-glass-surface):focus-visible {
+  outline: 2px solid var(--dw-focus, #52525b);
+  outline-offset: 2px;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :is(.dw-glass-surface, .dw-glass-panel) {
+    background: var(--dw-surface, #fafafa);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :is(.dw-glass-surface, .dw-glass-panel) {
+    background: var(--dw-surface, #fafafa);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.dw-glass-field, .dw-glass-primary, .dw-glass-secondary, .dw-glass-quiet, .dw-glass-ghost) {
+    transition: none;
+  }
+}

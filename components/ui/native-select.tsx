@@ -15,7 +15,7 @@ function NativeSelect({
   return (
     <div
       className={cn(
-        "group/native-select relative w-fit has-[select:disabled]:opacity-50",
+        "dw-glass-field group/native-select relative inline-flex h-8 w-fit rounded-full data-[size=sm]:h-7 has-[select:disabled]:opacity-50",
         className
       )}
       data-slot="native-select-wrapper"

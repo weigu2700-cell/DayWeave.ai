@@ -54,3 +54,15 @@ export async function getJSON<TResponse>(path: string): Promise<TResponse> {
 
   return readJSON<TResponse>(response);
 }
+
+export async function patchJSON<TResponse>(
+  path: string,
+  body: unknown,
+): Promise<TResponse> {
+  const response = await fetch(path, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  })
+  return readJSON<TResponse>(response);
+}
