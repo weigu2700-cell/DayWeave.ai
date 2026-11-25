@@ -1,90 +1,58 @@
-
 "use client";
 
-import {
-  getWeekDays,
-  toDateKey,
-} from "../utils/calendar-date";
+import type { ReactNode } from "react";
+import { getWeekDays, toDateKey } from "../utils/calendar-date";
 
 interface WeekCalendarProps {
   selectedDate: string;
   onSelectDate: (date: string) => void;
   referenceDate: Date;
+  todayKey: string;
+  controls?: ReactNode;
+  dayCounts?: ReadonlyMap<string, number>;
 }
 
-const WEEKDAY_LABELS = [
-  "一", "二", "三", "四", "五", "六", "日"
-];
+const weekdays = ["一", "二", "三", "四", "五", "六", "日"];
+const dateRange = new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric" });
 
 export default function WeekCalendar({
   selectedDate,
   onSelectDate,
   referenceDate,
+  todayKey,
+  controls,
+  dayCounts,
 }: WeekCalendarProps) {
   const days = getWeekDays(referenceDate);
-  const todayKey = toDateKey(referenceDate);
-
   return (
-    <section className="rounded-2xl bg-white p-4 dw-glass-panel">
-      <header className="mb-5">
-        <h2 className="text-lg font-semibold text-zinc-900">
-          我的日程
-        </h2>
-
-        <p className="mt-1 text-xs text-zinc-500">
-          选择日期查看当天安排
-        </p>
+    <section className="dw-glass-panel dw-week-panel p-4">
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-base font-semibold leading-5">我的日程</h2>
+          <p className="text-xs text-zinc-500">{dateRange.formatRange(days[0], days[6])}</p>
+        </div>
+        {controls}
       </header>
-
-      <div className="grid grid-cols-7 gap-2 ">
+      <div className="grid grid-cols-7 gap-1.5">
         {days.map((date, index) => {
-          const dateKey = toDateKey(date);
-
-          const isSelected = selectedDate === dateKey;
-          const isToday = todayKey === dateKey;
-
+          const key = toDateKey(date);
+          const today = todayKey === key;
+          const count = dayCounts?.get(key);
           return (
             <button
-              key={dateKey}
+              key={key}
               type="button"
-              aria-label={`${dateKey}${isToday ? "，今天" : ""}`}
-              aria-pressed={isSelected}
-              onClick={() => onSelectDate(dateKey)}
-              className={`
-                dw-glass-panel
-                flex min-w-0 flex-col items-center
-                justify-center gap-2 rounded-xl
-                px-1 py-2 transition-colors
-                focus-visible:outline-none
-                focus-visible:ring-2 focus-visible:ring-zinc-400
-
-                ${
-                  isSelected
-                    ? "bg-zinc-900 text-orange-400"
-                    : "bg-zinc-50 text-zinc-700 hover:bg-zinc-100"
-                }
-              `}
+              aria-label={`${key}${today ? "，今天" : ""}${count ? `，${count} 项安排` : ""}`}
+              data-today={today}
+              aria-pressed={selectedDate === key}
+              onClick={() => onSelectDate(key)}
+              className="dw-week-date flex min-h-16 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[9px] py-2 text-zinc-800 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
             >
-              <span className="text-xs">
-                {WEEKDAY_LABELS[index]}
+              <span className="text-[11px] text-zinc-500">{weekdays[index]}</span>
+              <span className="text-[19px] font-semibold tabular-nums leading-6">{date.getDate()}</span>
+              <span className="dw-week-count" aria-hidden="true">
+                {count ? `${count} 项` : today ? "今天" : ""}
               </span>
-
-              <span className="text-base font-semibold">
-                {date.getDate()}
-              </span>
-
-              <span
-                className={`
-                  h-1.5 w-1.5 rounded-full
-                  ${
-                    isToday
-                      ? isSelected
-                        ? "bg-white"
-                        : "bg-orange-500"
-                      : "bg-transparent"
-                  }
-                `}
-              />
             </button>
           );
         })}

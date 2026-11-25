@@ -17,18 +17,15 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "有谱 DayWeave",
   description: "让事情有着落，让时间有安排。",
-  keywords:"日历、排程、AI助手、家庭助手"
+  keywords: "日历、排程、AI助手、家庭助手",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="zh-CN" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-      {children}
-       <Toaster position="top-right" />
+        {children}
+        <Toaster position="top-right" />
       </body>
     </html>
   );

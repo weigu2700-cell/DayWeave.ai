@@ -1,4 +1,3 @@
-
 export interface ScheduleTaskInput {
   window_start: string;
   window_end: string;
@@ -52,11 +51,7 @@ export interface TaskTimeBlockResponse {
   status: string;
 }
 
-export type TaskStatusUpdate =
-  | "in_progress"
-  | "completed"
-  | "cancelled";
-
+export type TaskStatusUpdate = "in_progress" | "completed" | "cancelled";
 
 export interface TaskUpdateRequest {
   title?: string;
@@ -79,3 +74,7 @@ export interface TaskConstraintsUpdateResponse {
 }
 
 export type TaskEditRequest = TaskUpdateRequest & TaskConstraintsUpdateRequest;
+
+export interface TaskListItem extends TaskResponse {
+  scheduled_block_id: string | null;
+}

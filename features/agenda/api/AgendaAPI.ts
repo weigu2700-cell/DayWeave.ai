@@ -13,18 +13,13 @@ function toAgendaItem(dto: AgendaItemDTO): AgendaItem {
   };
 }
 
-export async function getAgendaItems(
-  start: Date,
-  end: Date,
-): Promise<AgendaItem[]> {
+export async function getAgendaItems(start: Date, end: Date): Promise<AgendaItem[]> {
   const query = new URLSearchParams({
     windows_start: start.toISOString(),
     windows_end: end.toISOString(),
   });
 
-  const response = await getJSON<AgendaItemDTO[]>(
-    `/api/agenda?${query.toString()}`,
-  );
+  const response = await getJSON<AgendaItemDTO[]>(`/api/agenda?${query.toString()}`);
 
   return (response ?? []).map(toAgendaItem);
 }

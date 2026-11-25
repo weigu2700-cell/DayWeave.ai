@@ -1,4 +1,3 @@
-
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
@@ -33,10 +32,7 @@ export async function readJSON<TResponse>(response: Response): Promise<TResponse
   return data as TResponse;
 }
 
-export async function postJSON<TResponse>(
-  path: string,
-  body: unknown,
-): Promise<TResponse> {
+export async function postJSON<TResponse>(path: string, body: unknown): Promise<TResponse> {
   const response = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -55,14 +51,11 @@ export async function getJSON<TResponse>(path: string): Promise<TResponse> {
   return readJSON<TResponse>(response);
 }
 
-export async function patchJSON<TResponse>(
-  path: string,
-  body: unknown,
-): Promise<TResponse> {
+export async function patchJSON<TResponse>(path: string, body: unknown): Promise<TResponse> {
   const response = await fetch(path, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-  })
+  });
   return readJSON<TResponse>(response);
 }

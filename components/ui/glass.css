@@ -53,7 +53,12 @@
 }
 
 :is(.dw-glass-field, .dw-glass-primary, .dw-glass-secondary, .dw-glass-quiet, .dw-glass-ghost) {
-  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, color 160ms ease, translate 160ms ease;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease,
+    translate 160ms ease;
 }
 
 .dw-glass-field:focus-visible,
@@ -74,7 +79,9 @@
   border: 1px solid color-mix(in srgb, var(--dw-button-fill) 68%, transparent);
   background: linear-gradient(150deg, var(--dw-button-fill), color-mix(in srgb, var(--dw-button-fill) 84%, black));
   color: #fff;
-  box-shadow: 0 3px 9px -5px color-mix(in srgb, var(--dw-button-fill) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / 42%);
+  box-shadow:
+    0 3px 9px -5px color-mix(in srgb, var(--dw-button-fill) 70%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 42%);
 }
 
 .dw-glass-primary:hover:not(:disabled) {
@@ -101,7 +108,13 @@
   color: var(--dw-ink, #18181b);
 }
 
-:is(.dw-glass-primary, .dw-glass-secondary, .dw-glass-quiet, .dw-glass-ghost, [data-sonner-toast].dw-glass-surface):focus-visible {
+:is(
+  .dw-glass-primary,
+  .dw-glass-secondary,
+  .dw-glass-quiet,
+  .dw-glass-ghost,
+  [data-sonner-toast].dw-glass-surface
+):focus-visible {
   outline: 2px solid var(--dw-focus, #52525b);
   outline-offset: 2px;
 }

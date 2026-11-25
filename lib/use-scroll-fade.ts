@@ -28,12 +28,7 @@ export function useScrollFade<T extends HTMLElement>() {
     function update() {
       if (!el) return;
       const { scrollTop, scrollHeight, clientHeight } = el;
-      setMask(
-        getMask(
-          scrollTop > 1,
-          scrollTop + clientHeight < scrollHeight - 1,
-        ),
-      );
+      setMask(getMask(scrollTop > 1, scrollTop + clientHeight < scrollHeight - 1));
     }
 
     update();

@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "format": "prettier --write \"**/*.{ts,tsx,css}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,css}\""
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -29,8 +31,9 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "prettier": "^3.6.2",
     "tailwindcss": "4.3.3",
-    "typescript": "^7"
+    "typescript": "5.9.3"
   },
   "packageManager": "pnpm@12.21.0"
 }

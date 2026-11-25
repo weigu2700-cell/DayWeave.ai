@@ -30,9 +30,15 @@ export default function TaskTimeRange({ task }: { task: TaskResponse }) {
       <CalendarRange className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
       {task.earliest_start_at || task.deadline_at ? (
         <p className="flex min-w-0 flex-wrap items-baseline gap-x-1">
-          <span><span className="sr-only">最早开始：</span><TimeValue value={task.earliest_start_at} empty="开始不限" /></span>
+          <span>
+            <span className="sr-only">最早开始：</span>
+            <TimeValue value={task.earliest_start_at} empty="开始不限" />
+          </span>
           <span aria-hidden="true">→</span>
-          <span><span className="sr-only">截止时间：</span><TimeValue value={task.deadline_at} empty="未设截止" /></span>
+          <span>
+            <span className="sr-only">截止时间：</span>
+            <TimeValue value={task.deadline_at} empty="未设截止" />
+          </span>
         </p>
       ) : (
         <p>未设置时间区间</p>

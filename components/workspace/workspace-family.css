@@ -1,0 +1,314 @@
+/* Shared visual roles. Structure and responsive order live in workspace-desktop.css. */
+:is(.dw-workspace.dw-family, .dw-desktop-modal.dw-glass-dialog) {
+  --dw-primary: #245e9a;
+  --dw-focus: #1e64ac;
+  --dw-ink: #182838;
+  --dw-muted: #516376;
+  --dw-base: #f3f6fb;
+  --dw-surface: #fff;
+  --dw-line: #e0e8f2;
+  --dw-selected: #e7f1fe;
+  --dw-action-soft: #eaf3fe;
+  --dw-event-ink: #974934;
+  --dw-event-fill: #f9e5dd;
+  --dw-task-ink: #255888;
+  --dw-task-fill: #d8eafd;
+  --dw-radius: 22px;
+  --dw-control-radius: 12px;
+  --dw-shadow: 0 1px 2px #203e5910, 0 12px 26px -20px #22477456;
+}
+
+:is(.dw-workspace.dw-family, .dw-desktop-modal.dw-glass-dialog)[data-theme="garden"] {
+  --dw-primary: #365d51;
+}
+:is(.dw-workspace.dw-family, .dw-desktop-modal.dw-glass-dialog)[data-theme="graphite"] {
+  --dw-primary: #363835;
+}
+:is(.dw-workspace.dw-family, .dw-desktop-modal.dw-glass-dialog)[data-theme="sunrise"] {
+  --dw-primary: #983f30;
+}
+:is(.dw-workspace.dw-family, .dw-desktop-modal.dw-glass-dialog)[data-theme="tide"] {
+  --dw-primary: #325e98;
+}
+:is(.dw-workspace.dw-family, .dw-desktop-modal.dw-glass-dialog)[data-theme="berry"] {
+  --dw-primary: #93445e;
+}
+
+.dw-family .dw-rail {
+  background: #fbfdff;
+  border-color: var(--dw-line);
+}
+.dw-family .dw-rail-footer {
+  border-color: var(--dw-line);
+}
+.dw-family .dw-brand-mark {
+  border-radius: 12px;
+  background: #2868a6;
+  box-shadow:
+    0 3px 5px #12385d24,
+    inset 0 1px 0 #ffffff37;
+}
+.dw-family .dw-brand small {
+  color: var(--dw-muted);
+}
+.dw-family .dw-rail-nav a {
+  color: #43566b;
+}
+.dw-family .dw-rail-nav a:hover {
+  background: #f0f6fd;
+}
+.dw-family .dw-rail-nav a[aria-current="page"] {
+  background: #e8f2fe;
+  border-color: #d7e7f9;
+  color: #224f7e;
+  box-shadow: inset 0 1px 0 #ffffffbd;
+}
+.dw-family .dw-mobile-nav {
+  border-color: #dbe6f2;
+  background: #fdfefff5;
+}
+
+.dw-family .dw-page-header h1 {
+  font-size: clamp(28px, 2.8vw, 38px);
+  letter-spacing: -0.04em;
+}
+.dw-family .dw-page-header .dw-date-label {
+  color: #3e5c79;
+  font-size: 13px;
+}
+.dw-family :is(.dw-island-header h2, .dw-inbox-heading) {
+  font-size: 18px;
+  line-height: 24px;
+}
+.dw-family .dw-week-panel h2 {
+  font-size: 17px;
+}
+.dw-family :is(.dw-island-header p, .dw-week-panel header p) {
+  color: var(--dw-muted);
+  font-size: 13px;
+}
+.dw-family .dw-quiet-count {
+  color: #315b87;
+}
+.dw-family .dw-inbox-count {
+  color: #4a6885;
+}
+.dw-family .dw-inbox-link {
+  color: #245e9a;
+  font-weight: 550;
+}
+
+:is(.dw-family, .dw-desktop-modal) .dw-glass-primary {
+  box-shadow:
+    0 2px 3px #17365125,
+    inset 0 1px 0 #ffffff38;
+}
+:is(.dw-family, .dw-desktop-modal) :is(.dw-glass-secondary, .dw-glass-quiet) {
+  border-color: #dbe5f0;
+  background: #fbfdff;
+  box-shadow:
+    0 1px 2px #1a3b5c0b,
+    inset 0 1px 0 #fff;
+}
+:is(.dw-family, .dw-desktop-modal) .dw-glass-secondary:hover:not(:disabled) {
+  background: #ebf4fe;
+  color: #224f7e;
+}
+:is(.dw-family, .dw-desktop-modal) .dw-glass-field {
+  background: #fcfdff;
+  border-color: #d7e2ee;
+  box-shadow: inset 0 1px 2px #1b375809;
+}
+:is(.dw-family, .dw-desktop-modal) .dw-glass-field::placeholder {
+  color: #61768a;
+}
+
+.dw-family .dw-week-date {
+  border-color: #edf2f8;
+  border-radius: 14px;
+  background: #f5f8fc;
+  color: #29405a;
+  transition-property: background-color, box-shadow;
+}
+.dw-family .dw-week-date:hover {
+  background: #eaf2fb;
+}
+.dw-family .dw-week-date[data-today="true"]:not([aria-pressed="true"]) {
+  border-color: #8dadd1;
+}
+.dw-family .dw-week-date[aria-pressed="true"] {
+  border-color: #245e9a;
+  background: #245e9a;
+  color: #fff;
+  box-shadow:
+    0 2px 4px #17477624,
+    inset 0 1px 0 #ffffff37;
+}
+.dw-family .dw-week-date > span:first-child {
+  color: #4b637a;
+  font-size: 12px;
+}
+.dw-family .dw-week-count {
+  color: #405d79;
+  font-size: 11px;
+}
+.dw-family .dw-week-date[aria-pressed="true"] > span {
+  color: #fff;
+}
+
+.dw-family .dw-home-grid .dw-day-panel {
+  background: linear-gradient(#f2f8ff, #fff 75%);
+}
+.dw-family .dw-day-band {
+  border-color: #dce9f7;
+  border-radius: 15px;
+  background: #edf5fe;
+}
+.dw-family .dw-band-caption {
+  color: #304e6b;
+  font-size: 13px;
+}
+.dw-family .dw-band-ticks {
+  color: #48607a;
+  font-size: 11px;
+}
+.dw-family .dw-band-track {
+  background: #dbe8f6;
+  box-shadow: inset 0 1px 2px #214d7a16;
+}
+.dw-family .dw-band-track button {
+  background: #f3c1af;
+  border-color: #b96c52;
+}
+.dw-family .dw-band-track button[data-kind="task_block"] {
+  background: #a8d1f6;
+  border-color: #4d83b5;
+}
+.dw-family .dw-band-now {
+  background: #ad5237;
+}
+.dw-family .dw-next-item {
+  border-color: #cee2f9;
+  background: #e5f1ff;
+  color: #254e77;
+}
+.dw-family .dw-next-item:hover {
+  background: #dbeafd;
+}
+.dw-family .dw-next-label {
+  color: #3b5e82;
+  font-size: 12px;
+}
+.dw-family :is(.dw-agenda-row, .dw-agenda-entry, .dw-task-table-row):hover {
+  background-color: #f6faff;
+}
+.dw-family .dw-agenda-entry .dw-entry-marker {
+  background: #c57b62;
+}
+.dw-family .dw-agenda-entry[data-kind="task_block"] .dw-entry-marker {
+  background: #5288bd;
+}
+.dw-family .dw-entry-title {
+  font-size: 15px;
+}
+.dw-family :is(.dw-entry-title small, .dw-entry-time span, .dw-inbox-meta) {
+  font-size: 12px;
+}
+.dw-family .dw-inbox-meta[data-urgent="true"] {
+  color: #99432f;
+}
+.dw-family .dw-agenda-row button[aria-label^="任务详情"] {
+  font-size: 15px;
+}
+.dw-family .dw-task-status {
+  background: #edf1f6;
+  color: #495d71;
+}
+.dw-family .dw-task-status[data-status="in_progress"] {
+  background: #e4f0ff;
+  color: #255582;
+}
+.dw-family .dw-task-status[data-status="completed"] {
+  background: #e4f2eb;
+  color: #316148;
+}
+.dw-family .dw-hour-column {
+  background-image: repeating-linear-gradient(to bottom, #e5edf7 0 1px, transparent 1px var(--hour-height));
+}
+.dw-family .dw-hour-column[data-selected="true"] {
+  background-color: #f4f9ff;
+}
+.dw-family .dw-grid-event {
+  border-color: #e9cbbf;
+  border-left-color: #b97258;
+  background: var(--dw-event-fill);
+  color: var(--dw-event-ink);
+}
+.dw-family .dw-grid-event[data-kind="task_block"] {
+  border-color: #b8d6f1;
+  border-left-color: #548abf;
+  background: var(--dw-task-fill);
+  color: var(--dw-task-ink);
+}
+
+:is(.dw-family, .dw-desktop-modal) :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--dw-focus);
+  outline-offset: 2px;
+}
+.dw-family .dw-band-track button:focus-visible {
+  z-index: 3;
+}
+
+.dw-desktop-modal.dw-glass-dialog {
+  border-color: #dee8f2;
+  box-shadow:
+    0 24px 72px -16px #1b375159,
+    0 2px 10px #1936521a;
+}
+.dw-desktop-modal[data-dialog-size="compact"] {
+  gap: 16px;
+}
+.dw-desktop-modal[data-dialog-size="compact"] [data-slot="dialog-title"] {
+  font-size: 18px;
+  line-height: 24px;
+}
+.dw-desktop-modal .dw-glass-dialog-header {
+  background: #fff;
+}
+.dw-desktop-modal .dw-glass-dialog-footer {
+  background: #f8fbff;
+}
+.dw-desktop-modal .dw-glass-inset {
+  background: #f2f7fd;
+  border-color: #dee8f3;
+}
+
+@media (max-width: 760px) {
+  .dw-family
+    :is(
+      .dw-appointment-controls [data-slot="button"],
+      .dw-entry-actions [data-slot="button"],
+      .dw-agenda-row [data-slot="button"],
+      .dw-agenda-empty [data-slot="button"]
+    ) {
+    min-height: 44px;
+  }
+  .dw-family :is(.dw-appointment-controls [data-slot="button"], .dw-entry-actions [data-slot="button"]) {
+    min-width: 44px;
+  }
+  .dw-family .dw-week-date {
+    min-height: 60px;
+  }
+  .dw-desktop-modal[data-dialog-size="compact"] [data-slot="input"] {
+    min-height: 44px;
+  }
+  .dw-desktop-modal.dw-glass-dialog [data-slot="button"]:not([data-slot="dialog-close"]) {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dw-family .dw-week-date {
+    transition: none;
+  }
+}

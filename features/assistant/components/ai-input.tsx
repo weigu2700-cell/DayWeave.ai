@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, Sparkles } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,10 +16,7 @@ export default function AiInput() {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
       const target = e.target as HTMLElement | null;
-      if (
-        target?.isContentEditable ||
-        ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName ?? "")
-      ) {
+      if (target?.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName ?? "")) {
         return;
       }
 
@@ -32,10 +29,7 @@ export default function AiInput() {
   }, []);
 
   return (
-    <section
-      className="dw-glass-panel dw-composer rounded-full p-2"
-      aria-label="小谱输入框"
-    >
+    <section className="dw-glass-panel dw-composer rounded-full p-2" aria-label="小谱输入框">
       <div className="relative">
         <Input
           ref={inputRef}

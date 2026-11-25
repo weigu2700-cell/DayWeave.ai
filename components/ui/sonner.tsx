@@ -1,31 +1,18 @@
-
 "use client";
 
-import {
-  CircleCheck,
-  CircleX,
-  Info,
-  TriangleAlert,
-  LoaderCircle,
-  X,
-} from "lucide-react";
+import { CircleCheck, CircleX, Info, TriangleAlert, LoaderCircle, X } from "lucide-react";
 
-import {
-  Toaster as Sonner,
-  type ToasterProps,
-} from "sonner";
+import { Toaster as Sonner, type ToasterProps } from "sonner";
 
-const Toaster = ({
-  toastOptions,
-  ...props
-}: ToasterProps) => {
+const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
   return (
     <Sonner
       theme="light"
       position="top-right"
       offset={24}
+      mobileOffset={{ top: 68, left: 12, right: 12 }}
       gap={10}
-      visibleToasts={3}
+      visibleToasts={1}
       duration={3500}
       closeButton
       icons={{
@@ -42,7 +29,8 @@ const Toaster = ({
         unstyled: true,
 
         classNames: {
-          toast: "dw-glass-surface group pointer-events-auto isolate flex min-h-16 w-full items-center gap-3 overflow-hidden rounded-2xl py-3.5 pl-4 pr-11",
+          toast:
+            "dw-glass-surface group pointer-events-auto isolate flex min-h-12 w-full items-center gap-2 overflow-hidden rounded-[18px] py-2.5 pl-3 pr-10",
 
           content: `
             flex min-w-0 flex-1 flex-col gap-1

@@ -1,4 +1,3 @@
-
 import type { AgendaItem } from "../types";
 
 export function getDailyAgenda(items: AgendaItem[], selectedDate: string): AgendaItem[] {
@@ -18,9 +17,5 @@ export function getDailyAgenda(items: AgendaItem[], selectedDate: string): Agend
 
       return itemStart < endMs && itemEnd > startMs;
     })
-    .sort(
-      (a, b) =>
-        new Date(a.startAt).getTime() -
-        new Date(b.startAt).getTime(),
-    );
+    .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime());
 }
