@@ -32,7 +32,7 @@ export async function readJSON<TResponse>(response: Response): Promise<TResponse
   return data as TResponse;
 }
 
-export async function postJSON<TResponse>(path: string, body: unknown): Promise<TResponse> {
+export async function postJSON<TResponse>(path: string, body?: unknown): Promise<TResponse> {
   const response = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

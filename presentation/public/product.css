@@ -1,0 +1,225 @@
+.dw-public {
+  background: #f5f7f9;
+  color: #1a3044;
+  min-height: 100dvh;
+}
+.dw-public :focus-visible {
+  outline: 3px solid #2868a6;
+  outline-offset: 4px;
+}
+.dw-public-nav,
+.dw-public-main {
+  width: min(1120px, 90%);
+  margin: auto;
+}
+.dw-public-nav {
+  padding: 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #d9e1e8;
+}
+.dw-public-nav nav,
+.dw-wordmark,
+.dw-public-links,
+.dw-public-primary,
+.dw-public-explain a,
+.dw-day-example figcaption,
+.dw-day-example p,
+.dw-public-explain dt {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.dw-public-nav nav {
+  gap: clamp(16px, 3vw, 34px);
+}
+.dw-wordmark {
+  font-weight: 700;
+  font-size: 20px;
+  gap: 8px;
+}
+.dw-wordmark small {
+  font-weight: 500;
+  font-size: 15px;
+}
+.dw-wordmark span {
+  background: #2868a6;
+  border-radius: 12px;
+  padding: 8px;
+  color: white;
+  box-shadow:
+    inset 0 1px 1px #ffffff44,
+    0 3px 6px #12385d26;
+}
+.dw-intro {
+  padding: clamp(48px, 8vw, 104px) 0;
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 9%;
+  align-items: center;
+}
+.dw-intro h1,
+.dw-guide h1 {
+  font-size: clamp(44px, 6.2vw, 78px);
+  line-height: 1.17;
+  font-weight: 680;
+  letter-spacing: -0.055em;
+}
+.dw-intro p,
+.dw-guide p,
+.dw-public-explain dd {
+  color: #475f70;
+  line-height: 1.85;
+}
+.dw-intro > div > p {
+  margin: 24px 0;
+  max-width: 34em;
+}
+.dw-public-links {
+  flex-wrap: wrap;
+  gap: 22px;
+}
+.dw-public-primary {
+  background: #245d93;
+  color: #fff;
+  border-radius: 30px;
+  width: fit-content;
+  padding: 12px 22px;
+  font-weight: 600;
+}
+.dw-public a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.dw-day-example {
+  background: #fff;
+  border: 1px solid #dce3ea;
+  border-radius: 26px;
+  padding: clamp(22px, 3vw, 38px);
+  box-shadow: 0 18px 36px -24px #36567680;
+}
+.dw-day-example figcaption {
+  margin-bottom: 28px;
+  font-size: 19px;
+  font-weight: 600;
+}
+.dw-day-example dl div {
+  display: flex;
+  gap: 16px;
+  margin: 12px 0;
+  align-items: baseline;
+}
+.dw-day-example dt {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  color: #415d73;
+}
+.dw-day-example dd {
+  flex: 1;
+  border-radius: 13px;
+  padding: 14px 17px;
+  background: #f8e9e2;
+  color: #6d3c29;
+  font-weight: 650;
+}
+.dw-day-example dl div + div dd {
+  background: #e2effb;
+  color: #254e77;
+}
+.dw-day-example small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 3px;
+}
+.dw-day-example p {
+  margin-top: 24px;
+  font-size: 13px;
+  gap: 6px;
+}
+.dw-public-explain {
+  padding: 36px 0 64px;
+  border-top: 1px solid #d9e1e8;
+}
+.dw-public h2 {
+  font-size: clamp(23px, 3vw, 32px);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.dw-public-explain dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  margin: 24px 0;
+}
+.dw-public-explain dt {
+  font-weight: 650;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.dw-public-explain a,
+.dw-guide header a {
+  color: #245d93;
+}
+.dw-guide header {
+  margin: 56px 0 42px;
+}
+.dw-guide h1 {
+  font-size: clamp(36px, 5vw, 62px);
+  margin: 15px 0;
+}
+.dw-guide-body {
+  display: grid;
+  grid-template-columns: 1fr 2.1fr;
+  gap: 6%;
+  padding-bottom: 64px;
+}
+.dw-guide-body nav {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 21px;
+  border-radius: 16px;
+  background: #e8eff5;
+  height: fit-content;
+}
+.dw-guide-body article section {
+  margin-bottom: 32px;
+  scroll-margin-top: 18px;
+}
+.dw-guide-body h2 {
+  font-size: 23px;
+  margin-bottom: 8px;
+}
+.dw-skip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateY(-150%);
+  background: white;
+  padding: 8px;
+}
+.dw-skip:focus {
+  transform: translateY(0);
+}
+@media (max-width: 720px) {
+  .dw-intro,
+  .dw-guide-body,
+  .dw-public-explain dl {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  .dw-public-nav {
+    padding: 16px 0;
+  }
+  .dw-wordmark small {
+    font-size: 12px;
+  }
+  .dw-public-nav nav {
+    font-size: 14px;
+  }
+  .dw-guide header {
+    margin-top: 34px;
+  }
+}

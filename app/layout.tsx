@@ -1,3 +1,4 @@
+import { brand, siteOrigin } from "./_seo/site";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -16,9 +17,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "有谱 DayWeave",
-  description: "让事情有着落，让时间有安排。",
-  keywords: "日历、排程、AI助手、家庭助手",
+  title: { default: brand, template: `%s | ${brand}` },
+  metadataBase: siteOrigin ? new URL(siteOrigin) : undefined,
+  applicationName: brand,
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

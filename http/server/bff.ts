@@ -1,5 +1,7 @@
 import "server-only";
 
+import { checkWriteOrigin } from "./origin";
+
 import { backendFetch, BackendRequestError } from "@/http/server/backend-fetch";
 
 export function bffError(status: number, detail: string) {
@@ -14,10 +16,9 @@ export function bffAccessError(request: Request) {
 
   if (["GET", "HEAD", "OPTIONS"].includes(request.method)) return null;
 
-  const appOrigin = process.env.APP_ORIGIN;
-  if (!appOrigin) return bffError(500, "服务配置不完整");
-  if (request.headers.get("origin") !== appOrigin) return bffError(403, "非法请求来源");
-
+  const error = checkWriteOrigin(request.headers.get("origin"), process.env.APP_ORIGIN);
+  if (error === 500) return bffError(500, "服务配置不完整");
+  if (error === 403) return bffError(403, "非法请求来源");
   return null;
 }
 

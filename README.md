@@ -55,11 +55,24 @@ pnpm dev
 
 BFF 的写请求来源检查和生产访问保护位于 `http/server/bff.ts`。开发时浏览器地址需与 `APP_ORIGIN` 一致，生产模式下 BFF 返回 `503`。
 
+退出登录使用 `POST /api/auth/logout`。BFF 先校验 Origin，再请求 FastAPI 撤销当前会话，随后清除浏览器 Cookie。其他设备的会话继续有效。后端暂时不可用时，界面保留重试入口。所有 BFF 写请求都要求 Origin 匹配 `APP_ORIGIN` 的协议、主机和端口，来源缺失或不匹配返回 403。
+
 ## 检查
 
 ```sh
 pnpm exec next typegen
 pnpm exec tsc --noEmit --incremental false
 pnpm lint
+node --test tests/origin.test.mjs
 pnpm build
 ```
+
+## 公开页面、搜索索引和 AI 搜索
+
+首页 `/` 面向访客介绍个人任务管理和手动排程，已有会话的浏览器会继续进入工作台。`/guide` 提供可直接链接的任务排程问答。两页在服务端输出可见正文、页面标题、描述和 JSON-LD，并共用品牌分享图。公开入口清单位于 `app/_seo/site.ts`。
+
+正式站点构建前，将 `SITE_URL` 设为对外服务的 HTTPS 源地址，例如 `https://planner.example.com`。改域名后重新构建。该值用于 canonical、Open Graph、结构化数据、`/robots.txt` 和 `/sitemap.xml`。开发与预览环境留空时，页面输出 noindex，站点地图为空。BFF 的来源校验继续使用 `APP_ORIGIN`。
+
+登录页及任务、日历工作台使用 noindex，业务 API 使用 X-Robots-Tag 并在 robots.txt 中限制抓取。个人数据的访问控制由现有会话校验负责。`/llms.txt` 提供公开资料链接，AI 搜索也可直接通过首页导航发现指南。[Google AI 搜索说明](https://developers.google.com/search/docs/appearance/ai-features)
+
+上线后，用正式域名检查首页、指南的 canonical 和分享图，核对 `/sitemap.xml` 中的两个地址，然后在已验证的搜索站长平台提交站点地图并查看收录情况。

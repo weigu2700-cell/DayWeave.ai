@@ -1,23 +1,18 @@
-import 'server-only'
-import {cookies} from "next/headers";
+import "server-only";
 
-export async function setSessionCookie(token: string, expiresAt: string):Promise<void> {
-  const cookieStore = await cookies()
+import { cookies } from "next/headers";
 
-  cookieStore.set("dayweave_session", token, {
-	httpOnly: true,
-	secure: process.env.NODE_ENV === "production",
-	sameSite: "lax",
-	path: "/",
-	expires: new Date(expiresAt),
-  });
+const sessionCookie = "dayweave_session";
+const cookieOptions = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/" } as const;
 
+export async function setSessionCookie(token: string, expiresAt: string): Promise<void> {
+  (await cookies()).set(sessionCookie, token, { ...cookieOptions, expires: new Date(expiresAt) });
 }
 
-export async function getSessionToken():Promise<string | null> {
-  const cookieStore = await cookies()
+export async function getSessionToken(): Promise<string | null> {
+  return (await cookies()).get(sessionCookie)?.value ?? null;
+}
 
-  return cookieStore.get(
-	"dayweave_session"
-  )?.value ?? null
+export async function clearSessionCookie(): Promise<void> {
+  (await cookies()).set(sessionCookie, "", { ...cookieOptions, maxAge: 0 });
 }

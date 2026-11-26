@@ -3,6 +3,7 @@
 import { ReactNode, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Flower2 } from "lucide-react";
+import LogoutButton from "./logout-button";
 import AppSidebar from "./app-sidebar";
 import ThemeSettings from "./theme-settings";
 import { WorkspaceThemeProvider, useWorkspaceTheme } from "./workspace-theme";
@@ -60,6 +61,7 @@ function WorkspaceContent({ children, user }: { children: ReactNode; user?: Publ
             </div>
           )}
           <div className="dw-rail-actions flex items-center gap-2">
+            <LogoutButton />
             <ThemeSettings />
             <Button
               variant="ghost"
@@ -76,7 +78,7 @@ function WorkspaceContent({ children, user }: { children: ReactNode; user?: Publ
       </aside>
       <div className="dw-mobile-bar">
         <Brand />
-        <ThemeSettings />
+        <div className="flex items-center gap-2"><ThemeSettings /><LogoutButton /></div>
       </div>
       <main id="workspace-main" className="dw-content">
         {children}

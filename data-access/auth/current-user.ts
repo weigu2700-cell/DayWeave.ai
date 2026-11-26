@@ -46,3 +46,14 @@ export const getCurrentUser = cache(async (): Promise<PublicUser | null> => {
 
   return data;
 });
+
+/**
+ * 读取当前用户，并把服务异常转换为可判定的结果，供页面层展示服务异常界面。
+ */
+export async function getCurrentUserResult(): Promise<{ ok: true; user: PublicUser | null } | { ok: false }> {
+  try {
+    return { ok: true, user: await getCurrentUser() };
+  } catch {
+    return { ok: false };
+  }
+}
