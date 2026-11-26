@@ -1,10 +1,10 @@
-import { proxyPlanning } from "../../proxy-planning";
+import { proxyBackend } from "@/http/server/bff";
 
 type Context = { params: Promise<{ id: string }> };
 
 async function handle(request: Request, { params }: Context) {
   const { id } = await params;
-  return proxyPlanning(request, "calendar-events/" + encodeURIComponent(id));
+  return proxyBackend(request, "/api/v1/calendar-events/" + encodeURIComponent(id));
 }
 
 export { handle as GET, handle as PATCH, handle as DELETE };

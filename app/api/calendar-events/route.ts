@@ -1,5 +1,5 @@
-import { proxyPlanning } from "../proxy-planning";
+import { proxyBackend } from "@/http/server/bff";
 
 export function POST(request: Request) {
-  return proxyPlanning(request, "calendar-events");
+  return proxyBackend(request, "/api/v1/calendar-events");
 }
