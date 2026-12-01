@@ -1,0 +1,27 @@
+# 有谱 DayWeave.ai
+
+> Personal AI task and calendar agent with a custom tool-calling runtime. Task management and manual scheduling are available today; automatic scheduling, conflict replanning and execution recovery are on the roadmap.
+
+DayWeave is a monorepo: a FastAPI + PostgreSQL backend and a Next.js web app. The backend ships a self-built Agent Runtime with one read-only `get_task` tool. The runtime is a library and has no public HTTP API or MCP server. The in-app chat (小谱) uses a separate, development-only text adapter and cannot read or change tasks.
+
+## Project entry
+
+- [README](https://raw.githubusercontent.com/weigu2700-cell/DayWeave.ai/main/README.md): Product capabilities, repository layout and quick start.
+- [AGENTS.md](https://raw.githubusercontent.com/weigu2700-cell/DayWeave.ai/main/AGENTS.md): Engineering entry rules for contributors and coding agents.
+
+## Guides
+
+- [Local development](https://raw.githubusercontent.com/weigu2700-cell/DayWeave.ai/main/docs/local-development.md): Set up Python, PostgreSQL, Node and all checks from a clean checkout.
+- [Agent guide](https://raw.githubusercontent.com/weigu2700-cell/DayWeave.ai/main/docs/agent-guide.md): What the Agent Runtime can and cannot do today, and how to work on this repository safely.
+- [Development skill](https://raw.githubusercontent.com/weigu2700-cell/DayWeave.ai/main/.agents/skills/dayweave-development/SKILL.md): Agent Skills entry point for coding agents working on DayWeave.
+
+## Reference
+
+- [Architecture](https://raw.githubusercontent.com/weigu2700-cell/DayWeave.ai/main/docs/architecture.md): Modules, dependency rules, transactions, Agent wiring and BFF boundary.
+- [Business rules](https://raw.githubusercontent.com/weigu2700-cell/DayWeave.ai/main/docs/business-rules.md): Domain objects, lifecycle invariants and roadmap rules not yet shipped.
+- [Engineering standards](https://raw.githubusercontent.com/weigu2700-cell/DayWeave.ai/main/docs/engineering-standards.md): Naming, layering, API conventions and check commands.
+
+## Notes
+
+- `llms.txt` is a documentation index proposal. It is not a search-ranking mechanism and does not guarantee search-engine indexing or AI recommendations.
+- No public API or MCP endpoint is offered. External agents cannot call DayWeave tools over the network; the Skill only helps agents modify the source code.

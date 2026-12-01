@@ -1,78 +1,116 @@
-# 有谱 DayWeave · Web
+# 有谱 DayWeave.ai
 
-有谱的 Next.js 应用。工作台提供任务管理、手动排程和日历。浏览器通过同源 Route Handler 调用 FastAPI。
+有谱是一款面向个人事务与时间管理的应用。当前版本可以记录个人待办、手动安排任务和管理日历事件。工作台提供开发模式下的小谱文本聊天。
 
-## 本地开发
+Personal AI task and calendar agent with a custom tool-calling runtime. Task management and manual scheduling today; automatic scheduling and recovery on the roadmap.
 
-运行 FastAPI，并在此目录下的 `.env.local` 配置后端地址和前端来源。以 `http://localhost:3000` 打开工作台时，可以使用以下配置。
+完整的本地启动步骤、环境变量和测试命令见 [本地开发指南](docs/local-development.md)。
 
-```dotenv
-FASTAPI_BASE_URL=http://127.0.0.1:8000
-APP_ORIGIN=http://localhost:3000
+## 当前功能
+
+| 页面 | 可以做什么 |
+| --- | --- |
+| `/home` 我的一天 | 查看当日安排、快速记录待办、为待安排任务选择时间窗口。 |
+| `/tasks` 全部任务 | 搜索、筛选、排序，统一保存任务信息和时间约束，更新状态，查看或取消排程。 |
+| `/calendar` 日历 | 切换日视图和周视图，创建、编辑和删除事件，查看或调整任务时间块。 |
+| `/chat` 小谱 | 在配置模型的本地开发环境中对话，获取任务整理与时间规划建议。 |
+
+手动排程会在用户选定的窗口内查找满足任务约束且无冲突的时段。修改硬约束可能取消失效的排程，任务可回到待安排列表，由用户重新选择时间。
+
+## 项目结构
+
+| 目录 | 职责 |
+| --- | --- |
+| [web/day-weave-app](web/day-weave-app/) | Next.js、React、TypeScript 和 Tailwind CSS。App Router 提供路由及 BFF，任务、日历、认证和小谱按 Feature 组织。 |
+| [backend/day-waeve-server](backend/day-waeve-server/) | FastAPI、SQLAlchemy Async、PostgreSQL 和 Alembic。包含 API、业务服务、数据模型、迁移和测试。 |
+
+浏览器访问 Next.js 的同源 `/api/*`，由 BFF 使用 `backendFetch` 调用 FastAPI 的 `/api/v1/*`。FastAPI 根据会话识别用户，业务查询和写入按用户隔离。 [架构](docs/architecture.md) · [业务规则](docs/business-rules.md) · [工程规范](docs/engineering-standards.md)
+
+后端多词文件名使用小写下划线（`snake_case`），例如 `task_service.py` 和 `test_task_status.py`。Docker Compose 配置使用 `compose.yaml`，可在后端目录直接运行 `docker compose`。
+
+## 本地启动
+
+准备 Python 3.14、`uv`、Docker Compose、Node.js 24 和前端 `package.json` 指定的 pnpm 版本。
+
+### 1. 启动数据库和 FastAPI
+
+从项目根目录进入 `backend/day-waeve-server`，把 `.env.example` 复制为 `.env` 并填写本地数据库账号、密码和连接串。示例文件中的值只是占位符；真实 `.env` 已被 Git 忽略，不要提交。
+
+```sh
+cp .env.example .env
 ```
+
+在后端目录启动数据库并安装依赖。
+
+```sh
+docker compose up -d db
+uv sync
+```
+
+等 PostgreSQL 接受连接后，应用迁移并启动后端。
+
+```sh
+uv run alembic upgrade head
+uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+FastAPI 提供 [本地 API 文档](http://127.0.0.1:8000/docs)。
+
+### 2. 启动 Web
+
+从项目根目录进入 `web/day-weave-app`，把 `.env.example` 复制为 `.env.local` 并核对本地地址。真实 `.env.local` 已被 Git 忽略。
+
+```sh
+cp .env.example .env.local
+```
+
+在前端目录安装依赖并启动开发服务器。
 
 ```sh
 pnpm install
 pnpm dev
 ```
 
-在 `/login` 输入本地账号的邮箱和密码即可进入工作台。数据库迁移和创建测试账号的步骤见 [项目 README](../../README.md)。
+打开 [本地工作台](http://localhost:3000/home)。浏览器访问地址的协议、主机和端口要与 `APP_ORIGIN` 一致。
 
-## 代码放在哪里
+### 3. 登录工作台
 
-| 目录 | 职责 |
-| --- | --- |
-| `app/` | Next.js 页面与布局入口、工作台会话检查、`app/api` 下的 BFF Route Handler。 |
-| `presentation/` | 页面组合、业务组件、表单与视图状态。页面从数据访问层获取任务、日程及认证数据。 |
-| `data-access/` | 按 `tasks`、`planning`、`auth` 组织请求函数与数据类型，负责接口路径、参数和响应转换。 |
-| `http/browser.ts` | 浏览器到同源 BFF 的 HTTP 传输，包括 JSON 序列化、响应解析和 HTTP 错误。 |
-| `http/server/` | Next.js 到 FastAPI 的 HTTP 传输，负责读取会话 Cookie、发送后端请求，以及 BFF 响应转发。 |
+首次使用时，在 FastAPI 的 API 文档中调用 `POST /api/v1/auth/register`，提交 `username`、`email` 和 `password` 创建本地测试账号。
 
-以编辑任务为例，表现层的表单比较初始值和当前值，把变更字段交给数据访问层的 `editTask`。后者选择统一保存接口 `PATCH /api/tasks/:taskId/edit`，由 HTTP 层发送 JSON。清空可选时间时提交 `null`，没有变化的字段省略。保存成功后，表现层通知工作台的任务与日程视图刷新。
+打开登录页，用测试账号的邮箱和密码登录。登录成功后，BFF 写入 HttpOnly 会话 Cookie，浏览器进入 `/home`。未登录或会话过期时，访问工作台会跳转到 `/login`。[本地登录页](http://localhost:3000/login)
 
-运行 `pnpm lint` 会检查层之间的导入方向。表现层的组件和 Hook 调用业务请求函数，`fetch` 集中在 HTTP 层。
+## 测试和构建
 
-## 文件命名
-
-- 源文件使用小写短横线（kebab-case）。例如组件 `task-edit-dialog.tsx`、Hook `use-tasks.ts`、请求模块 `tasks-api.ts` 和样式 `workspace-glass.css`。
-- React 组件和类型使用 PascalCase，例如 `TaskEditDialog`。Hook 和普通函数使用 camelCase，例如 `useTasks`。
-- Next.js 的 `page.tsx`、`layout.tsx`、`route.ts` 按框架约定命名。路由目录遵循 App Router 约定，例如 `(workspace)`、`_components` 和 `[taskId]`。配置文件和文档沿用各自的惯例。
-
-## 请求路径和认证入口
-
-```text
-浏览器中的页面或表单
-  → data-access 下的业务请求
-  → http/browser.ts
-  → app/api 下的同源 BFF
-  → http/server/backend-fetch.ts
-  → FastAPI
-```
-
-登录由 `app/api/auth/login/route.ts` 转发给 FastAPI，返回成功后通过 `http/server/session.ts` 写入 HttpOnly 会话 Cookie。后续业务请求由 `backendFetch` 读取会话并传给后端。
-
-工作台布局在服务端检查当前用户。该查询从 `data-access/auth/current-user.ts` 直接调用服务端传输层访问 `/api/v1/auth/me`。未登录或会话过期时，工作台跳转到 `/login`。
-
-BFF 的写请求来源检查和生产访问保护位于 `http/server/bff.ts`。开发时浏览器地址需与 `APP_ORIGIN` 一致，生产模式下 BFF 返回 `503`。
-
-退出登录使用 `POST /api/auth/logout`。BFF 先校验 Origin，再请求 FastAPI 撤销当前会话，随后清除浏览器 Cookie。其他设备的会话继续有效。后端暂时不可用时，界面保留重试入口。所有 BFF 写请求都要求 Origin 匹配 `APP_ORIGIN` 的协议、主机和端口，来源缺失或不匹配返回 403。
-
-## 检查
+后端数据库集成测试使用 `dayweave_test`。首次运行时，在后端目录执行以下命令，在本地 PostgreSQL 中创建测试库。
 
 ```sh
+docker compose exec -T db sh -c 'createdb -U "$POSTGRES_USER" dayweave_test'
+```
+
+将下面的连接串替换为本机测试数据库的实际配置（与 `.env` 中的账号密码一致），库名保留为 `dayweave_test`。
+
+```sh
+(
+  export DATABASE_URL='postgresql+asyncpg://YOUR_USER:YOUR_PASSWORD@127.0.0.1:5433/dayweave_test'
+  uv run --locked alembic upgrade head && uv run --locked pytest
+)
+
+uv run --locked pyrefly check app tests scripts
+uv run --locked python -m compileall -q app tests alembic scripts
+```
+
+在 `web/day-weave-app` 下运行前端检查。
+
+```sh
+pnpm lint
 pnpm exec next typegen
 pnpm exec tsc --noEmit --incremental false
-pnpm lint
-node --test tests/origin.test.mjs
+node --test tests/*.test.mjs
 pnpm build
 ```
 
-## 公开页面、搜索索引和 AI 搜索
+## 当前开发边界
 
-首页 `/` 面向访客介绍个人任务管理和手动排程，已有会话的浏览器会继续进入工作台。`/guide` 提供可直接链接的任务排程问答。两页在服务端输出可见正文、页面标题、描述和 JSON-LD，并共用品牌分享图。公开入口清单位于 `app/_seo/site.ts`。
-
-正式站点构建前，将 `SITE_URL` 设为对外服务的 HTTPS 源地址，例如 `https://planner.example.com`。改域名后重新构建。该值用于 canonical、Open Graph、结构化数据、`/robots.txt` 和 `/sitemap.xml`。开发与预览环境留空时，页面输出 noindex，站点地图为空。BFF 的来源校验继续使用 `APP_ORIGIN`。
-
-登录页及任务、日历工作台使用 noindex，业务 API 使用 X-Robots-Tag 并在 robots.txt 中限制抓取。个人数据的访问控制由现有会话校验负责。`/llms.txt` 提供公开资料链接，AI 搜索也可直接通过首页导航发现指南。[Google AI 搜索说明](https://developers.google.com/search/docs/appearance/ai-features)
-
-上线后，用正式域名检查首页、指南的 canonical 和分享图，核对 `/sitemap.xml` 中的两个地址，然后在已验证的搜索站长平台提交站点地图并查看收录情况。
+- Web 登录与受保护的工作台已接入后端会话。工作台在服务端调用 FastAPI 的 `/api/v1/auth/me` 查询当前用户。 [当前用户查询](web/day-weave-app/features/auth/server/current-user.ts)
+- 本地联调使用 `pnpm dev`。Next.js BFF 的生产访问保护仍然生效，生产模式下请求返回 `503`。
+- 后端 Agent Runtime 和只读任务工具已有实现。工作台小谱使用独立的文本聊天适配器，Agent 业务写入、自动排程、冲突重规划和执行恢复待实现。
