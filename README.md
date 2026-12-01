@@ -109,6 +109,10 @@ node --test tests/*.test.mjs
 pnpm build
 ```
 
+## 许可证
+
+本项目采用 [MIT 许可证](LICENSE)。
+
 ## 当前开发边界
 
 - Web 登录与受保护的工作台已接入后端会话。工作台在服务端调用 FastAPI 的 `/api/v1/auth/me` 查询当前用户。 [当前用户查询](web/day-weave-app/features/auth/server/current-user.ts)
