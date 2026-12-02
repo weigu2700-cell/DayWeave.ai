@@ -26,3 +26,29 @@ def allocate(
         if remaining == 0:
             break
     return blocks, remaining
+
+
+def allocate_task(
+    hard_slots: list[tuple[datetime, datetime]],
+    preferred_slots: list[tuple[datetime, datetime]] | None,
+    minutes: int,
+    *,
+    allow_split: bool,
+    min_block_minutes: int,
+) -> tuple[list[tuple[datetime, datetime]], int]:
+    minute = timedelta(minutes=1)
+    for slots in (preferred_slots, hard_slots):
+        if slots is None:
+            continue
+        # 先比较容量，避免向 datetime 加上无法容纳的时长。
+        fits = [slot for slot in slots if (slot[1] - slot[0]) // minute >= minutes]
+        continuous = find_earliest_slot(fits, minutes)
+        if continuous is not None:
+            return [continuous], 0
+        if allow_split:
+            blocks, remaining = allocate(
+                slots, minutes, allow_split=True, min_split_minutes=min_block_minutes,
+            )
+            if remaining == 0 or slots is hard_slots:
+                return blocks, remaining
+    return [], minutes
