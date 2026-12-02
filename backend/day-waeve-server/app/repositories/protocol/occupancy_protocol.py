@@ -12,4 +12,6 @@ class OccupancyReader(Protocol):
         *,
         exclude_event_id: UUID | None = None,
         exclude_block_id: UUID | None = None,
+        exclude_block_ids: tuple[UUID, ...] = (),
+        include_completed: bool = False,
     ) -> list[tuple[datetime, datetime]]: ...

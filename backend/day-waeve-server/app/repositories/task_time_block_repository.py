@@ -1,3 +1,4 @@
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import select, update
@@ -26,6 +27,17 @@ class TaskTimeBlockRepository(TaskBlockStore):
             return None
         block, task = row
         return block, task
+
+    async def list_overlapping(
+        self, user_id: UUID, start: datetime, end: datetime,
+    ) -> list[tuple[TaskTimeBlock, Task]]:
+        statement = select(TaskTimeBlock, Task).join(Task).where(
+            Task.user_id == user_id,
+            TaskTimeBlock.status.in_(("scheduled", "completed")),
+            TaskTimeBlock.start_at < end,
+            TaskTimeBlock.end_at > start,
+        ).order_by(TaskTimeBlock.start_at, TaskTimeBlock.id)
+        return [(block, task) for block, task in (await self.session.execute(statement)).all()]
 
     def _owned_block_ids(self, user_id: UUID):
         return (

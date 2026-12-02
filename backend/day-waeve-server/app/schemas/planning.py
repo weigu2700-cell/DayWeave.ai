@@ -41,3 +41,29 @@ class CalendarEventResponse(CalendarEventCreate):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
     user_id: UUID
+
+
+class CalendarEventReplanRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    event: CalendarEventCreate
+    window: TimeRange
+    availability: list[TimeRange]
+
+
+class ReplannedTaskWorkload(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    task_id: UUID
+    reserved_minutes: int
+    allocated_minutes: int
+    unallocated_minutes: int | None
+    coverage: str
+    reason: str | None
+
+
+class CalendarEventReplanResponse(BaseModel):
+    event: CalendarEventResponse
+    cancelled_block_ids: tuple[UUID, ...]
+    new_block_ids: tuple[UUID, ...]
+    workloads: tuple[ReplannedTaskWorkload, ...]

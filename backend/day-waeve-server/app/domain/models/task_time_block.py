@@ -5,12 +5,13 @@ from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
     Index,
     String,
-    Uuid, func,
+    Uuid, func, true as sql_true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 if TYPE_CHECKING:
@@ -64,6 +65,8 @@ class TaskTimeBlock(Base):
         default="scheduled",
         server_default="scheduled",
     )
+
+    is_locked: Mapped[bool] = mapped_column(Boolean, default=True, server_default=sql_true())
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

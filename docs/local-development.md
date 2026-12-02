@@ -83,7 +83,7 @@ pnpm build
 
 - 生产模式下 Next.js BFF 的写入保护返回 `503`，本地联调使用 `pnpm dev`。
 - 小谱只在 `NODE_ENV=development` 且配置了模型时可用，且与后端 Agent Runtime 不相连。
-- 自动排程、冲突重规划、执行恢复和 Agent 业务写入尚未实现，详见 `docs/business-rules.md`。
+- 自动排程和冲突重规划已有后端用例。工作台接入、执行恢复和 Agent 业务写入仍待实现，详见 `docs/business-rules.md`。
 - 校验错误不会回显密码或令牌等敏感字段，实现位于 `app/api/validation_errors.py`。
 
 ## 6. 深入阅读

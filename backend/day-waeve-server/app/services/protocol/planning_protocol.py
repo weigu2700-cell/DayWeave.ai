@@ -4,11 +4,18 @@ from uuid import UUID
 from app.domain.models.calendar_event import CalendarEvent
 from app.domain.models.task import Task
 from app.domain.models.task_time_block import TaskTimeBlock
-from app.schemas.planning import CalendarEventCreate, CalendarEventUpdate, TimeRange
+from app.schemas.planning import (
+    CalendarEventCreate, CalendarEventReplanRequest, CalendarEventReplanResponse,
+    CalendarEventUpdate, TimeRange,
+)
 
 
 class PlanningOperations(Protocol):
     async def create_event(self, user_id: UUID, data: CalendarEventCreate) -> CalendarEvent: ...
+
+    async def create_event_with_replanning(
+        self, user_id: UUID, data: CalendarEventReplanRequest,
+    ) -> CalendarEventReplanResponse: ...
 
     async def get_event(self, event_id: UUID, user_id: UUID) -> CalendarEvent: ...
 

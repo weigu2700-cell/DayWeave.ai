@@ -1,4 +1,5 @@
 from typing import Protocol
+from datetime import datetime
 from uuid import UUID
 
 from app.domain.models.task import Task
@@ -9,6 +10,10 @@ class TaskBlockStore(Protocol):
     def add(self, task_time_block: TaskTimeBlock) -> None: ...
 
     async def get_with_task(self, block_id: UUID, user_id: UUID) -> tuple[TaskTimeBlock, Task] | None: ...
+
+    async def list_overlapping(
+        self, user_id: UUID, start: datetime, end: datetime,
+    ) -> list[tuple[TaskTimeBlock, Task]]: ...
 
     async def has_scheduled_block(self, task_id: UUID, user_id: UUID) -> bool: ...
 

@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, Response
 from app.api.dependencies import CurrentUserId, PlanningDep
 from app.core.exceptions import TaskNotFoundError, ScheduleConflictError
 from app.schemas.planning import CalendarEventCreate, CalendarEventUpdate, CalendarEventResponse, TimeRange
+from app.schemas.planning import CalendarEventReplanRequest, CalendarEventReplanResponse
 from app.schemas.scheduling import TaskTimeBlockResponse
 
 router = APIRouter(tags=["Planning"])
@@ -22,6 +23,13 @@ async def result(call):
 @router.post("/calendar-events", response_model=CalendarEventResponse, status_code=201)
 async def create_event(data: CalendarEventCreate, service: PlanningDep, user_id: CurrentUserId):
     return await result(service.create_event(user_id, data))
+
+
+@router.post("/calendar-events/replan", response_model=CalendarEventReplanResponse, status_code=201)
+async def create_event_with_replanning(
+    data: CalendarEventReplanRequest, service: PlanningDep, user_id: CurrentUserId,
+):
+    return await result(service.create_event_with_replanning(user_id, data))
 
 
 @router.get("/calendar-events/{event_id}", response_model=CalendarEventResponse)

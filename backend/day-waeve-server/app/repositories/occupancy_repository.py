@@ -26,6 +26,8 @@ class OccupancyRepository(OccupancyReader):
         *,
         exclude_event_id: UUID | None = None,
         exclude_block_id: UUID | None = None,
+        exclude_block_ids: tuple[UUID, ...] = (),
+        include_completed: bool = False,
     ) -> list[tuple[datetime, datetime]]:
 
         # 1. 查询日历事件
@@ -58,15 +60,19 @@ class OccupancyRepository(OccupancyReader):
             )
             .where(
                 Task.user_id == user_id,
-                Task.status != "cancelled",
-                TaskTimeBlock.status == "scheduled",
                 TaskTimeBlock.start_at < window_end,
                 TaskTimeBlock.end_at > window_start,
             )
         )
 
+        if include_completed:
+            block_stmt = block_stmt.where(TaskTimeBlock.status.in_(("scheduled", "completed")))
+        else:
+            block_stmt = block_stmt.where(Task.status != "cancelled", TaskTimeBlock.status == "scheduled")
         if exclude_block_id is not None:
             block_stmt = block_stmt.where(TaskTimeBlock.id != exclude_block_id)
+        if exclude_block_ids:
+            block_stmt = block_stmt.where(TaskTimeBlock.id.not_in(exclude_block_ids))
 
         block_rows = (
             await self.session.execute(block_stmt)

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,7 +11,24 @@ from app.repositories.protocol.task_time_block_protocol import TaskBlockStore
 from app.repositories.protocol.user_protocol import UserLock
 from app.scheduling.constraints import find_earliest_slot
 from app.scheduling.intervals import find_free_slots
-from app.services.protocol.scheduling_protocol import SchedulingOperations
+from app.scheduling.models import (
+    ExistingBlock,
+    SchedulingInput,
+    SchedulingTask,
+    TimeRange,
+)
+from app.scheduling.planner import plan_schedule
+from app.services.protocol.scheduling_protocol import (
+    AutoSchedulingRequest,
+    AutoSchedulingResult,
+    SchedulingOperations,
+)
+
+from app.services.scheduling_snapshot import existing_block, scheduling_task
+
+
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc)
 
 
 class SchedulingService(SchedulingOperations):
@@ -86,3 +103,68 @@ class SchedulingService(SchedulingOperations):
             await self.session.flush()
 
         return task_time_block
+
+    async def auto_schedule_tasks(
+        self,
+        *,
+        user_id: UUID,
+        task_ids: tuple[UUID, ...],
+        planning_request: AutoSchedulingRequest,
+    ) -> AutoSchedulingResult:
+        unique_ids = tuple(dict.fromkeys(task_ids))
+
+        async with self.session.begin():
+            # 用户行锁是所有同用户排程写入的串行化点，必须先取得。
+            if await self.user_repository.get_user_by_id_for_update(user_id) is None:
+                raise TaskNotFoundError("用户不存在")
+
+            tasks: list[SchedulingTask] = []
+            existing_blocks: list[ExistingBlock] = []
+            for task_id in unique_ids:
+                task = await self.task_repository.get_by_id(task_id, user_id)
+                if task is None:
+                    raise TaskNotFoundError("未找到相关任务")
+
+                tasks.append(scheduling_task(task))
+                existing_blocks.extend(
+                    existing_block(block)
+                    for block in await self.task_time_block_repository.list_by_task_id(task_id, user_id)
+                )
+
+            window = planning_request.window
+            occupied = await self.occupancy_repository.get_occupied_intervals(
+                user_id, window.start_at, window.end_at
+            )
+            calendar_busy = tuple(
+                TimeRange(start, end) for start, end in occupied
+            )
+
+            plan = plan_schedule(
+                SchedulingInput(
+                    now=_utc_now(),
+                    window=window,
+                    availability=planning_request.availability,
+                    tasks=tuple(tasks),
+                    calendar_busy=calendar_busy,
+                    existing_blocks=tuple(existing_blocks),
+                    policy=planning_request.policy,
+                )
+            )
+
+            persisted: list[TaskTimeBlock] = []
+            for block in plan.blocks:
+                task_time_block = TaskTimeBlock(
+                    task_id=block.task_id,
+                    start_at=block.start_at,
+                    end_at=block.end_at,
+                    status="scheduled",
+                    is_locked=False,
+                )
+                self.task_time_block_repository.add(task_time_block)
+                persisted.append(task_time_block)
+            await self.session.flush()
+
+        return AutoSchedulingResult(
+            plan=plan,
+            persisted_block_ids=tuple(block.id for block in persisted),
+        )

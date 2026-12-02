@@ -3,6 +3,9 @@ from contextlib import AbstractAsyncContextManager, asynccontextmanager
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.application.task.create_tasks_and_schedule import (
+    CreateTasksAndSchedule,
+)
 from app.repositories.agenda_repository import AgendaRepository
 from app.repositories.calendar_event_repository import CalendarEventRepository
 from app.repositories.occupancy_repository import OccupancyRepository
@@ -47,6 +50,15 @@ def build_scheduling_service(session: AsyncSession) -> SchedulingService:
         tasks=TaskRepository(session),
         occupancy=OccupancyRepository(session),
         blocks=TaskTimeBlockRepository(session),
+    )
+
+
+def build_create_tasks_and_schedule(
+    session: AsyncSession,
+) -> CreateTasksAndSchedule:
+    return CreateTasksAndSchedule(
+        tasks=build_task_service(session),
+        scheduling=build_scheduling_service(session),
     )
 
 

@@ -10,7 +10,15 @@ from app.repositories.protocol.occupancy_protocol import OccupancyReader
 from app.repositories.protocol.task_time_block_protocol import TaskBlockStore
 from app.repositories.protocol.user_protocol import UserLock
 from app.services.protocol.planning_protocol import PlanningOperations
-from app.schemas.planning import CalendarEventCreate, CalendarEventUpdate, TimeRange
+from app.schemas.planning import (
+    CalendarEventCreate, CalendarEventReplanRequest, CalendarEventReplanResponse,
+    CalendarEventResponse, CalendarEventUpdate, ReplannedTaskWorkload, TimeRange,
+)
+
+from app.scheduling.models import SchedulingInput, SchedulingPlan, TimeRange as PlanningRange
+from app.scheduling.planner import plan_schedule
+from app.services.scheduling_snapshot import existing_block, scheduling_task
+
 
 class PlanningService(PlanningOperations):
     def __init__(
@@ -63,6 +71,84 @@ class PlanningService(PlanningOperations):
             self.calendar_event_repository.add(event)
             await self.session.flush()
             return event
+
+    async def create_event_with_replanning(
+        self, user_id: UUID, data: CalendarEventReplanRequest,
+    ) -> CalendarEventReplanResponse:
+        event_data = data.event
+        async with self.session.begin():
+            await self._lock_user(user_id)
+            conflicts = await self.task_time_block_repository.list_overlapping(
+                user_id, event_data.start_at, event_data.end_at,
+            )
+            now = datetime.now(timezone.utc)
+            if any(
+                block.is_locked or block.status != "scheduled" or block.start_at <= now
+                or task.status not in ("pending", "in_progress")
+                for block, task in conflicts
+            ):
+                raise ScheduleConflictError("新日程与受保护的任务时间块冲突")
+
+            displaced = tuple(block.id for block, _ in conflicts)
+            if await self.occupancy_repository.get_occupied_intervals(
+                user_id, event_data.start_at, event_data.end_at,
+                exclude_block_ids=displaced, include_completed=True,
+            ):
+                raise ScheduleConflictError("新日程与已有固定日程冲突")
+
+            plan = SchedulingPlan((), ())
+            if displaced:
+                tasks = {task.id: task for _, task in conflicts}
+                displaced_ids = set(displaced)
+                history = []
+                for task_id in tasks:
+                    history.extend(
+                        existing_block(block)
+                        for block in await self.task_time_block_repository.list_by_task_id(task_id, user_id)
+                        if block.id not in displaced_ids
+                    )
+                busy = await self.occupancy_repository.get_occupied_intervals(
+                    user_id, data.window.start_at, data.window.end_at,
+                    exclude_block_ids=displaced, include_completed=True,
+                )
+                try:
+                    plan = plan_schedule(SchedulingInput(
+                        now=datetime.now(timezone.utc),
+                        window=PlanningRange(data.window.start_at, data.window.end_at),
+                        availability=tuple(PlanningRange(slot.start_at, slot.end_at) for slot in data.availability),
+                        tasks=tuple(scheduling_task(task) for task in tasks.values()),
+                        calendar_busy=tuple(PlanningRange(start, end) for start, end in busy)
+                        + (PlanningRange(event_data.start_at, event_data.end_at),),
+                        existing_blocks=tuple(history),
+                    ))
+                except ValueError as exc:
+                    raise ScheduleConflictError("现有排程数据不支持自动重规划") from exc
+
+            now = datetime.now(timezone.utc)
+            if any(block.start_at <= now for block, _ in conflicts):
+                raise ScheduleConflictError("受影响的时间块已开始，请重新选择时段")
+
+            event = CalendarEvent(user_id=user_id, **event_data.model_dump())
+            self.calendar_event_repository.add(event)
+            # 保留原块作为取消历史，只有选定的替代结果才写入。
+            for block, _ in conflicts:
+                block.status = "cancelled"
+            replacements = tuple(
+                TaskTimeBlock(
+                    task_id=block.task_id, start_at=block.start_at, end_at=block.end_at,
+                    status="scheduled", is_locked=False,
+                )
+                for block in plan.blocks
+            )
+            for block in replacements:
+                self.task_time_block_repository.add(block)
+            await self.session.flush()
+            return CalendarEventReplanResponse(
+                event=CalendarEventResponse.model_validate(event),
+                cancelled_block_ids=displaced,
+                new_block_ids=tuple(block.id for block in replacements),
+                workloads=tuple(ReplannedTaskWorkload.model_validate(summary) for summary in plan.summaries),
+            )
 
     async def update_event(self, event_id: UUID, user_id: UUID, data: CalendarEventUpdate) -> CalendarEvent:
         async with self.session.begin():
