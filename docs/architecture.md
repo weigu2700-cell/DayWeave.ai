@@ -29,7 +29,7 @@ backend/day-waeve-server/
 │   ├── domain/models/        User, UserSession, Task, TaskTimeBlock, CalendarEvent, TaskCreateRequest
 │   ├── protocol/             services/、repositories/，按业务或资源分文件
 │   ├── repositories/         数据访问实现
-│   ├── scheduling/           intervals.py, constraints.py
+│   ├── scheduling/           intervals.py, constraints.py, models.py, workload.py, availability.py, prioritization.py, allocator.py, planner.py
 │   ├── schemas/              auth, user, task, agenda, planning, scheduling
 │   └── services/             业务实现
 ├── alembic/                  env.py, versions/
@@ -84,7 +84,7 @@ Repository 接口按数据资源与查询职责分文件，例如 `protocol/repo
 
 自研 Runtime 已实现 Native Tool Calling、供应商协议双向映射、历史回放、调用与结果对齐、执行预算、Deadline、取消传播与工具授权。FastAPI lifespan 注册了只读 `get_task` 工具。工具参数只接收任务 ID，Handler 使用可信上下文读取当前用户资源。后端 Runtime 尚未接到工作台聊天入口。
 
-当前手动排程使用用户选择的窗口，找到满足硬约束的完整时段后创建一个时间块。自动排程、拆分分配、冲突重规划和执行恢复仍待设计。出现真实的多 Service 业务用例时，可引入 `application/` 编排。排程方案计算与事务内应用分开，执行记录待确定身份和恢复语义后再建模。 [业务规则](business-rules.md)
+当前手动排程使用用户选择的窗口，找到满足硬约束的完整时段后创建一个时间块。纯计算入口 `app.scheduling.planner.plan_schedule` 已支持拆分和部分方案。自动触发、事务内应用、冲突重规划和执行恢复仍待接入。出现真实的多 Service 业务用例时，可引入 `application/` 编排。排程方案计算与事务内应用分开，执行记录待确定身份和恢复语义后再建模。 [业务规则](business-rules.md)
 
 ## 前端目录
 
