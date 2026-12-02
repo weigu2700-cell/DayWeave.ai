@@ -8,7 +8,11 @@ from fastapi import (
     Query,
     status,
 )
-from app.api.dependencies import CurrentUserId, SchedulingDep, TaskDep
+from app.api.dependencies import CreateTasksAndScheduleDep, CurrentUserId, SchedulingDep, TaskDep
+from app.application.task.models import CreateTaskCommand, CreateTasksAndScheduleRequest
+from app.core.idempotency import build_request_hash
+from app.scheduling.models import TimeRange as SchedulingRange
+from app.services.protocol.scheduling_protocol import AutoSchedulingRequest
 from app.core.exceptions import (
     InvalidTaskTimeError,
     ScheduleConflictError,
@@ -24,6 +28,10 @@ from app.schemas.task import (
     TaskBasicUpdateRequest,
     TaskUpdateRequest,
     TaskResponse,
+)
+
+from app.schemas.task_scheduling import (
+    CreateTaskAndScheduleRequest, CreateTaskAndScheduleResponse, TaskSchedulingResponse,
 )
 
 router = APIRouter(
@@ -65,6 +73,51 @@ async def create_task(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(exc),
         ) from exc
+
+
+@router.post("/create-and-schedule", response_model=CreateTaskAndScheduleResponse, status_code=201)
+async def create_task_and_schedule(
+    data: CreateTaskAndScheduleRequest,
+    use_case: CreateTasksAndScheduleDep,
+    user_id: CurrentUserId,
+    idempotency_key: Annotated[UUID, Header(alias="Idempotency-Key")],
+) -> CreateTaskAndScheduleResponse:
+    planning = None
+    if data.planning is not None:
+        window = data.planning.window
+        planning = AutoSchedulingRequest(
+            window=SchedulingRange(window.start_at, window.end_at),
+            availability=tuple(SchedulingRange(slot.start_at, slot.end_at) for slot in data.planning.availability),
+        )
+    result = await use_case(CreateTasksAndScheduleRequest(
+        user_id=user_id,
+        commands=(CreateTaskCommand(data.task, idempotency_key, build_request_hash(data)),),
+        planning_request=planning,
+    ))
+    creation, = result.creations
+    if creation.state == "failed":
+        code = 409 if creation.reason == "idempotency_conflict" else 400
+        raise HTTPException(code, creation.error)
+    if creation.task_id is None:
+        raise HTTPException(503, "任务创建结果暂时无法确认，请使用原幂等键和原参数重试")
+
+    scheduling = result.scheduling
+    if scheduling is None:
+        schedule_response = TaskSchedulingResponse(
+            state=result.scheduling_state,
+            reason=result.scheduling_reason,
+        )
+    else:
+        summary, = scheduling.plan.summaries
+        schedule_response = TaskSchedulingResponse(
+            state="succeeded",
+            reason=summary.reason,
+            coverage=summary.coverage,
+            allocated_minutes=summary.allocated_minutes,
+            unallocated_minutes=summary.unallocated_minutes,
+            block_ids=scheduling.persisted_block_ids,
+        )
+    return CreateTaskAndScheduleResponse(task_id=creation.task_id, scheduling=schedule_response)
 
 
 @router.get(

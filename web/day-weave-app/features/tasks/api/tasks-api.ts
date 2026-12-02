@@ -4,6 +4,7 @@ import type {
   TaskConstraintsUpdateRequest,
   TaskConstraintsUpdateResponse,
   TaskCreateInput,
+  TaskCreateAndScheduleResponse,
   TaskResponse,
   TaskListItem,
   TaskStatusUpdate,
@@ -13,6 +14,15 @@ import { postJSON, getJSON, patchJSON } from "@/lib/api/client";
 
 export async function createTask(input: TaskCreateInput): Promise<TaskResponse> {
   return await postJSON<TaskResponse>("/api/tasks", input);
+}
+
+export function createTaskAndSchedule(input: TaskCreateInput, key: string): Promise<TaskCreateAndScheduleResponse> {
+  return postJSON<TaskCreateAndScheduleResponse>(
+    "/api/tasks/create-and-schedule",
+    { task: input },
+    undefined,
+    { "Idempotency-Key": key },
+  );
 }
 
 export async function getListTasks(): Promise<TaskListItem[]> {

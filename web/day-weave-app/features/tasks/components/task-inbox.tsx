@@ -9,9 +9,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import DataState from "@/components/ui/data-state";
 import { Input } from "@/components/ui/input";
 import { notifyBusinessChanged } from "@/hooks/planning-refresh";
-import { requestErrorMessage } from "@/lib/api/request-error-message";
 import { toDateKey } from "@/lib/datetime";
-import { createTask } from "@/features/tasks/api/tasks-api";
+import { useTaskCreation, creationFailureMessage } from "../hooks/use-task-creation";
+import { schedulingMessage } from "../utils/scheduling-message";
 import { useTasks } from "../hooks/use-tasks";
 import type { TaskListItem } from "@/features/tasks/types";
 import { isUnscheduledTask, taskDeadline } from "../utils/task-list";
@@ -35,6 +35,7 @@ export default function TaskInbox({ onSchedule }: { onSchedule: (task: TaskListI
   const [capture, setCapture] = useState("");
   const [capturing, setCapturing] = useState(false);
   const capturePending = useRef(false);
+  const createTask = useTaskCreation();
   const [captureError, setCaptureError] = useState("");
 
   const awaiting = tasks
@@ -55,12 +56,12 @@ export default function TaskInbox({ onSchedule }: { onSchedule: (task: TaskListI
     setCapturing(true);
     setCaptureError("");
     try {
-      await createTask({ title, estimated_minutes: 60 });
+      const { scheduling } = await createTask({ title, estimated_minutes: 60 });
       setCapture("");
       notifyBusinessChanged();
-      toast.success("已加入待安排");
+      toast.success("任务已创建", { description: schedulingMessage(scheduling) });
     } catch (error) {
-      setCaptureError(requestErrorMessage(error));
+      setCaptureError(creationFailureMessage(error));
     } finally {
       capturePending.current = false;
       setCapturing(false);
@@ -89,6 +90,7 @@ export default function TaskInbox({ onSchedule }: { onSchedule: (task: TaskListI
         <form
           className="dw-capture"
           aria-label="快速记任务"
+          aria-busy={capturing}
           onSubmit={(event) => {
             event.preventDefault();
             void quickAdd();

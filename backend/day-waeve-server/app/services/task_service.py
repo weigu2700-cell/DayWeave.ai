@@ -96,12 +96,15 @@ class TaskService(TaskOperations):
             data: TaskCreate,
             user_id: UUID,
             idempotency_key: UUID,
+            *,
+            request_hash: str | None = None,
     ) -> dict[str, object]:
         async with self.session.begin():
             replay = await self.task_create_request_service.claim_or_replay(
                 user_id=user_id,
                 idempotency_key=idempotency_key,
                 data=data,
+                request_hash=request_hash,
             )
             if replay is not None:
                 return replay

@@ -1,3 +1,4 @@
+import logging
 from uuid import UUID
 
 from app.application.task.models import (
@@ -9,15 +10,14 @@ from app.application.task.models import (
 )
 from app.core.exceptions import (
     InvalidTaskTimeError,
+    ScheduleConflictError,
+    TaskNotFoundError,
     TaskCreateIdempotencyConflictError,
 )
 from app.services.protocol.scheduling_protocol import SchedulingOperations
 from app.services.protocol.task_protocol import TaskOperations
 
-KNOWN_CREATION_ERRORS = (
-    InvalidTaskTimeError,
-    TaskCreateIdempotencyConflictError,
-)
+logger = logging.getLogger(__name__)
 
 
 class CreateTasksAndSchedule:
@@ -49,14 +49,20 @@ class CreateTasksAndSchedule:
                     data=command.data,
                     user_id=request.user_id,
                     idempotency_key=command.idempotency_key,
+                    request_hash=command.request_hash,
                 )
                 task_id = UUID(str(snapshot["id"]))
-            except KNOWN_CREATION_ERRORS as exc:
+            except TaskCreateIdempotencyConflictError as exc:
                 return self._stopped(
-                    request, creations, command, "failed", str(exc)
+                    request, creations, command, "failed", str(exc), "idempotency_conflict",
+                )
+            except InvalidTaskTimeError as exc:
+                return self._stopped(
+                    request, creations, command, "failed", str(exc), "invalid_task_time",
                 )
             except Exception as exc:
-                # 写入结果未知：不能当作确定失败，保留原始参数与幂等键。
+                logger.warning("任务创建结果待确认，异常类型 %s", type(exc).__name__)
+                # 写入结果未知：保留原始参数与幂等键。
                 return self._stopped(
                     request, creations, command, "unknown", str(exc)
                 )
@@ -66,10 +72,11 @@ class CreateTasksAndSchedule:
             )
             created_ids.append(task_id)
 
-        if not created_ids:
+        if not created_ids or request.planning_request is None:
             return CreateTasksAndScheduleResult(
                 status="completed",
                 creations=tuple(creations),
+                scheduling_reason="no_planning_window" if created_ids else None,
             )
 
         try:
@@ -78,12 +85,21 @@ class CreateTasksAndSchedule:
                 task_ids=tuple(created_ids),
                 planning_request=request.planning_request,
             )
+        except (ScheduleConflictError, TaskNotFoundError) as exc:
+            logger.info("任务已创建，排程已拒绝，异常类型 %s", type(exc).__name__)
+            return CreateTasksAndScheduleResult(
+                status="stopped_on_failure",
+                creations=tuple(creations),
+                scheduling_state="failed",
+                scheduling_reason="scheduling_conflict" if isinstance(exc, ScheduleConflictError) else "task_unavailable",
+            )
         except Exception as exc:
-            # 排程失败不回滚已独立提交的任务创建。
+            logger.warning("任务已创建，排程结果待确认，异常类型 %s", type(exc).__name__)
             return CreateTasksAndScheduleResult(
                 status="unknown",
                 creations=tuple(creations),
                 scheduling_state="unknown",
+                scheduling_reason="scheduling_result_unknown",
                 detail=str(exc),
             )
 
@@ -101,8 +117,9 @@ class CreateTasksAndSchedule:
         command: CreateTaskCommand,
         state: TaskCreationState,
         error: str,
+        reason: str | None = None,
     ) -> CreateTasksAndScheduleResult:
-        creations.append(TaskCreationOutcome(command, None, state, error))
+        creations.append(TaskCreationOutcome(command, None, state, error, reason))
         index = len(creations)
         creations.extend(
             TaskCreationOutcome(pending, None, "not_attempted")

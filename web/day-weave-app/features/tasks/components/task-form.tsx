@@ -6,23 +6,35 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { getRequestFailure } from "@/lib/api/errors";
-import { createTask, editTask } from "@/features/tasks/api/tasks-api";
-import type { TaskResponse, TaskConstraintsUpdateResponse, TaskCreateInput } from "@/features/tasks/types";
+import { editTask } from "@/features/tasks/api/tasks-api";
+import { creationFailureMessage } from "@/features/tasks/hooks/use-task-creation";
+import type {
+  TaskResponse, TaskConstraintsUpdateResponse, TaskCreateInput,
+} from "@/features/tasks/types";
 import { taskFormValues, taskFormChanges, taskFormPayload, type TaskFormValues } from "../utils/task-form";
 import TaskPriorityBadge from "./task-priority-badge";
 
-interface TaskFormProps {
-  initialTask?: TaskResponse;
-  onSuccess: (task: TaskResponse, result?: TaskConstraintsUpdateResponse) => void;
+type TaskFormProps = {
   onCancel?: () => void;
   onSavingChange?: (saving: boolean) => void;
   onDirtyChange?: (dirty: boolean) => void;
-}
+} & (
+  | {
+      initialTask: TaskResponse;
+      onSuccess: (task: TaskResponse, result: TaskConstraintsUpdateResponse) => void;
+      onCreate?: never;
+    }
+  | {
+      initialTask?: undefined;
+      onSuccess?: never;
+      onCreate: (input: TaskCreateInput) => Promise<void>;
+    }
+);
 
 const fieldClass = "h-11 w-full min-w-0 rounded-full px-4 text-sm text-zinc-900 [&_select]:h-11 [&_select]:pl-4";
 const labelClass = "block text-sm font-medium text-zinc-700";
 
-function errorMessage(cause: unknown, editing: boolean): string {
+function editFailureMessage(cause: unknown): string {
   const error = getRequestFailure(cause);
   if (!error) return "网络异常，无法确认是否保存，请检查网络后重新打开任务核对。";
   if (error.status === 404) return "任务已不存在，请关闭弹窗并刷新列表。";
@@ -30,12 +42,13 @@ function errorMessage(cause: unknown, editing: boolean): string {
   if (Array.isArray(error.detail)) {
     return error.detail.map((item: { msg?: string }) => item.msg ?? "字段格式不正确").join("；");
   }
-  return `${editing ? "保存" : "创建"}失败（HTTP ${error.status}），请检查后重试。`;
+  return `保存失败（HTTP ${error.status}），请检查后重试。`;
 }
 
 export function TaskForm({
   initialTask,
   onSuccess,
+  onCreate,
   onCancel,
   onSavingChange,
   onDirtyChange,
@@ -91,11 +104,10 @@ export function TaskForm({
         const result = await editTask(initialTask.id, changes);
         onSuccess(result.task, result);
       } else {
-        const task = await createTask(taskFormPayload(values) as TaskCreateInput);
-        onSuccess(task);
+        await onCreate(taskFormPayload(values) as TaskCreateInput);
       }
     } catch (err) {
-      fail(errorMessage(err, editing));
+      fail(editing ? editFailureMessage(err) : creationFailureMessage(err));
     } finally {
       pending.current = false;
       setSubmitting(false);

@@ -11,6 +11,18 @@ export interface TaskCreateInput {
   deadline_at?: string | null;
 }
 
+export interface TaskCreateAndScheduleResponse {
+  task_id: string;
+  scheduling: {
+    state: "succeeded" | "not_attempted" | "failed" | "unknown";
+    reason: string | null;
+    coverage: string | null;
+    allocated_minutes: number | null;
+    unallocated_minutes: number | null;
+    block_ids: string[];
+  };
+}
+
 export interface TaskResponse {
   id: string;
   user_id: string;

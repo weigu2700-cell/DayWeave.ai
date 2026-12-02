@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { notifyBusinessChanged } from "@/hooks/planning-refresh";
@@ -16,20 +16,27 @@ import {
 } from "@/components/ui/dialog";
 
 import { TaskForm } from "./task-form";
-import type { TaskResponse } from "@/features/tasks/types";
+import type { TaskCreateInput } from "@/features/tasks/types";
+import { useTaskCreation } from "../hooks/use-task-creation";
+import { schedulingMessage } from "../utils/scheduling-message";
 
 export function TaskCreateDialog() {
   const [open, setOpen] = useState(false);
+  const saving = useRef(false);
+  const createTask = useTaskCreation();
   const { theme } = useWorkspaceTheme();
 
-  function handleCreated(task: TaskResponse) {
+  async function handleCreate(input: TaskCreateInput) {
+    const { scheduling } = await createTask(input);
     setOpen(false);
     notifyBusinessChanged();
-    toast.success("任务已创建", { description: task.title });
+    toast.success("任务已创建", { description: schedulingMessage(scheduling) });
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(nextOpen) => {
+      if (nextOpen || !saving.current) setOpen(nextOpen);
+    }}>
       <DialogTrigger render={<Button className="dw-touch h-11 gap-2 rounded-full px-4 text-white sm:h-10" />}>
         <Plus className="size-4" />
         添加任务
@@ -46,7 +53,11 @@ export function TaskCreateDialog() {
           </DialogDescription>
         </DialogHeader>
 
-        <TaskForm onSuccess={handleCreated} onCancel={() => setOpen(false)} />
+        <TaskForm
+          onCreate={handleCreate}
+          onCancel={() => setOpen(false)}
+          onSavingChange={(value) => { saving.current = value; }}
+        />
       </DialogContent>
     </Dialog>
   );

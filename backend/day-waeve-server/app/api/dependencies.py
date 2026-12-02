@@ -7,7 +7,9 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.gateway.protocol import LLMGateway
+from app.application.task.create_tasks_and_schedule import CreateTasksAndSchedule
 from app.composition import (
+    build_create_tasks_and_schedule,
     build_agenda_service,
     build_auth_service,
     build_planning_service,
@@ -52,6 +54,13 @@ async def get_scheduling_operations(session: SessionDep) -> SchedulingOperations
 
 async def get_agenda_queries(session: SessionDep) -> AgendaQueries:
     return build_agenda_service(session)
+
+
+async def get_create_tasks_and_schedule(session: SessionDep) -> CreateTasksAndSchedule:
+    return build_create_tasks_and_schedule(session)
+
+
+CreateTasksAndScheduleDep = Annotated[CreateTasksAndSchedule, Depends(get_create_tasks_and_schedule)]
 
 
 AuthDep = Annotated[AuthOperations, Depends(get_auth_operations)]

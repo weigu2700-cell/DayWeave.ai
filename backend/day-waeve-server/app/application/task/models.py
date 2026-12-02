@@ -6,7 +6,7 @@ from app.schemas.task import TaskCreate
 from app.services.protocol.scheduling_protocol import AutoSchedulingRequest, AutoSchedulingResult
 
 TaskCreationState = Literal["created", "failed", "unknown", "not_attempted"]
-SchedulingState = Literal["succeeded", "unknown", "not_attempted"]
+SchedulingState = Literal["succeeded", "failed", "unknown", "not_attempted"]
 BatchStatus = Literal["completed", "stopped_on_failure", "unknown"]
 
 
@@ -16,6 +16,7 @@ class CreateTaskCommand:
 
     data: TaskCreate
     idempotency_key: UUID
+    request_hash: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,13 +25,14 @@ class TaskCreationOutcome:
     task_id: UUID | None
     state: TaskCreationState
     error: str | None = None
+    reason: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class CreateTasksAndScheduleRequest:
     user_id: UUID
     commands: tuple[CreateTaskCommand, ...]
-    planning_request: AutoSchedulingRequest
+    planning_request: AutoSchedulingRequest | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "commands", tuple(self.commands))
@@ -43,6 +45,7 @@ class CreateTasksAndScheduleResult:
     scheduling: AutoSchedulingResult | None = None
     scheduling_state: SchedulingState = "not_attempted"
     detail: str | None = None
+    scheduling_reason: str | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "creations", tuple(self.creations))

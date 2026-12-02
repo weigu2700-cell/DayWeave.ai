@@ -28,12 +28,20 @@ export function bffFailure(error: unknown, signal: AbortSignal) {
   return bffError(500, "服务异常");
 }
 
-export async function proxyBackend(request: Request, path: string, { forwardBody = true } = {}) {
+export async function proxyBackend(
+  request: Request,
+  path: string,
+  { forwardBody = true, forwardIdempotencyKey = false } = {},
+) {
   const accessError = bffAccessError(request);
   if (accessError) return accessError;
 
   let body: string | undefined;
   const headers = new Headers({ Accept: "application/json" });
+  if (forwardIdempotencyKey) {
+    const key = request.headers.get("Idempotency-Key");
+    if (key !== null) headers.set("Idempotency-Key", key);
+  }
 
   if (forwardBody && ["POST", "PUT", "PATCH"].includes(request.method)) {
     try {

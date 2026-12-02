@@ -29,10 +29,13 @@ async function requestJSON<TResponse>(
   method: "GET" | "POST" | "PATCH" | "DELETE",
   body?: unknown,
   signal?: AbortSignal,
+  additionalHeaders?: HeadersInit,
 ): Promise<TResponse> {
+  const headers = new Headers(additionalHeaders);
+  if (method !== "DELETE") headers.set("Content-Type", "application/json");
   const response = await fetch(path, {
     method,
-    headers: method === "DELETE" ? undefined : { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(body),
     signal,
   });
@@ -40,8 +43,13 @@ async function requestJSON<TResponse>(
   return readJSON<TResponse>(response);
 }
 
-export function postJSON<TResponse>(path: string, body?: unknown, signal?: AbortSignal): Promise<TResponse> {
-  return requestJSON<TResponse>(path, "POST", body, signal);
+export function postJSON<TResponse>(
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+  headers?: HeadersInit,
+): Promise<TResponse> {
+  return requestJSON<TResponse>(path, "POST", body, signal, headers);
 }
 
 export function getJSON<TResponse>(path: string): Promise<TResponse> {

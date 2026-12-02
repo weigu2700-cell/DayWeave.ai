@@ -18,8 +18,9 @@ class TaskCreateRequestService(TaskCreationRequests):
         user_id: UUID,
         idempotency_key: UUID,
         data: TaskCreate,
+        request_hash: str | None = None,
     ) -> dict[str, object] | None:
-        request_hash = build_request_hash(data)
+        request_hash = request_hash if request_hash is not None else build_request_hash(data)
         if await self.repository.try_claim(
             user_id=user_id, idempotency_key=idempotency_key, request_hash=request_hash,
         ):

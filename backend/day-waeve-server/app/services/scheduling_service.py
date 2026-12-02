@@ -139,17 +139,20 @@ class SchedulingService(SchedulingOperations):
                 TimeRange(start, end) for start, end in occupied
             )
 
-            plan = plan_schedule(
-                SchedulingInput(
-                    now=_utc_now(),
-                    window=window,
-                    availability=planning_request.availability,
-                    tasks=tuple(tasks),
-                    calendar_busy=calendar_busy,
-                    existing_blocks=tuple(existing_blocks),
-                    policy=planning_request.policy,
+            try:
+                plan = plan_schedule(
+                    SchedulingInput(
+                        now=_utc_now(),
+                        window=window,
+                        availability=planning_request.availability,
+                        tasks=tuple(tasks),
+                        calendar_busy=calendar_busy,
+                        existing_blocks=tuple(existing_blocks),
+                        policy=planning_request.policy,
+                    )
                 )
-            )
+            except ValueError as exc:
+                raise ScheduleConflictError("当前任务或占用快照不支持自动排程") from exc
 
             persisted: list[TaskTimeBlock] = []
             for block in plan.blocks:
