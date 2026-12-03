@@ -56,7 +56,7 @@ const eslintConfig = defineConfig([
   },
   {
     files: ["{app,components,features,hooks,lib,providers,types}/**/*.{ts,tsx}"],
-    ignores: ["lib/api/client.ts", "lib/api/server/backend-fetch.ts", "features/chat/server/openai-chat.ts"],
+    ignores: ["lib/api/client.ts", "lib/api/server/backend-fetch.ts"],
     rules: {
       "no-restricted-globals": ["error", { name: "fetch", message: "HTTP 请求通过浏览器传输层、后端传输层或服务端供应商模块发送。" }],
     },
@@ -68,6 +68,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "types/api/generated.ts",
   ]),
 ]);
 

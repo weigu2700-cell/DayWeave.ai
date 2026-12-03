@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { CalendarPlus, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import DataState from "@/components/ui/data-state";
-import { getAgendaItems } from "@/features/calendar/api/agenda-api";
+import { getAgendaItems } from "@/features/calendar/api";
 import type { AgendaItem } from "@/features/calendar/types";
-import { getDailyAgenda } from "../utils/agenda-date";
+import { getDailyAgenda } from "../utils";
 import { useBusinessRevision } from "@/hooks/planning-refresh";
 import { getWeekDays, toDateKey } from "@/lib/datetime";
 import AgendaItemDialog from "./agenda-item-dialog";
@@ -119,30 +119,13 @@ export default function WeeklyAgenda({
         dayCounts={dayCounts}
         controls={
           <div className="dw-appointment-controls flex flex-wrap items-center gap-1.5">
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost"
-              onClick={() => shift(-7)}
-              aria-label="上一周"
-            >
+            <Button type="button" size="icon-sm" variant="ghost" onClick={() => shift(-7)} aria-label="上一周">
               <ChevronLeft />
             </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              onClick={() => selectDay(today)}
-            >
+            <Button type="button" size="sm" variant="secondary" onClick={() => selectDay(today)}>
               返回今天
             </Button>
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost"
-              onClick={() => shift(7)}
-              aria-label="下一周"
-            >
+            <Button type="button" size="icon-sm" variant="ghost" onClick={() => shift(7)} aria-label="下一周">
               <ChevronRight />
             </Button>
             {full && (
@@ -206,11 +189,7 @@ export default function WeeklyAgenda({
         </>
       )}
       {detail && (
-        <AgendaItemDialog
-          key={detail.id ?? "new-event"}
-          {...detail}
-          day={selection} onClose={() => setDetail(null)}
-        />
+        <AgendaItemDialog key={detail.id ?? "new-event"} {...detail} day={selection} onClose={() => setDetail(null)} />
       )}
     </div>
   );

@@ -6,7 +6,7 @@ import WeeklyAgenda from "@/features/calendar/components/weekly-agenda";
 import { patchTaskStatus } from "@/features/tasks/api/tasks-api";
 import TaskEditDialog from "@/features/tasks/components/task-edit-dialog";
 import { notifyBusinessChanged } from "@/hooks/planning-refresh";
-import { requestErrorMessage } from "@/lib/api/request-error-message";
+import { requestErrorMessage } from "@/lib/api/errors";
 
 interface Props {
   initialDate?: string;

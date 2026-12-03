@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useWorkspaceTheme } from "@/providers/workspace-theme";
-import { requestErrorMessage } from "@/lib/api/request-error-message";
-import { scheduleTask } from "@/features/calendar/api/time-blocks-api";
+import { requestErrorMessage } from "@/lib/api/errors";
+import { scheduleTask } from "@/features/calendar/api";
 import type { TaskTimeBlockResponse } from "@/features/calendar/types";
 import { toDateKey } from "@/lib/datetime";
 

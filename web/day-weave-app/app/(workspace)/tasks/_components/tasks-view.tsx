@@ -16,9 +16,9 @@ import TaskTimeRange from "@/features/tasks/components/task-time-range";
 import { ScheduleTaskButton, TaskTitle } from "@/features/tasks/components/task-row-actions";
 import { useTasks } from "@/features/tasks/hooks/use-tasks";
 import type { TaskListItem, TaskStatusUpdate } from "@/features/tasks/types";
-import { isActiveTask, isUnscheduledTask, taskDeadline } from "@/features/tasks/utils/task-list";
+import { isActiveTask, isUnscheduledTask, taskDeadline } from "@/features/tasks/utils";
 import { notifyBusinessChanged } from "@/hooks/planning-refresh";
-import { requestErrorMessage } from "@/lib/api/request-error-message";
+import { requestErrorMessage } from "@/lib/api/errors";
 import TaskPlanningDialog, { type TaskPlanningSelection } from "../../_components/task-planning-dialog";
 
 const statuses: Record<string, string> = {

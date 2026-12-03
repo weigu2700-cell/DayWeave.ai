@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { getRequestFailure } from "@/lib/api/errors";
-import { requestErrorMessage } from "@/lib/api/request-error-message";
+import { requestErrorMessage } from "@/lib/api/errors";
 import { createTaskAndSchedule } from "../api/tasks-api";
 import type { TaskCreateInput } from "../types";
 

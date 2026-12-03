@@ -307,3 +307,20 @@ async def test_write_disabled_returns_403_and_skips_tool(call_agent):
     assert response.status_code == 403
     assert gateway.calls == 0
     assert writes == []
+
+
+@pytest.mark.asyncio
+async def test_dynamic_instructions_are_passed_to_model(call_agent):
+    """Mock Gateway 只验证上下文确实传入请求，不代表模型已理解意图。"""
+    gateway = ScriptedGateway(text_reply("已完成"))
+    factory, writes = make_factory([])
+
+    response = await call_agent(gateway, factory)
+
+    assert response.status_code == 200, response.text
+    assert writes == []
+    instructions = gateway.requests[0].instructions
+    assert "排程窗口（用户时区）：2026-12-04T00:00:00+08:00 ~ 2026-12-04T23:00:00+08:00" in instructions
+    assert "可用时间（用户时区）：2026-12-04T09:00:00+08:00 ~ 2026-12-04T18:00:00+08:00" in instructions
+    assert "当前服务端时间（用户时区）" in instructions
+    assert "引导用户到工作台" in instructions

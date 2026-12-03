@@ -8,9 +8,16 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useWorkspaceTheme } from "@/providers/workspace-theme";
 import DataState from "@/components/ui/data-state";
 import { toast } from "sonner";
-import { createEvent, deleteEvent, getEvent, updateEvent } from "@/features/calendar/api/calendar-events-api";
-import { cancelBlock, getBlock, moveBlock } from "@/features/calendar/api/time-blocks-api";
-import { requestErrorMessage } from "@/lib/api/request-error-message";
+import {
+  cancelBlock,
+  createEvent,
+  deleteEvent,
+  getBlock,
+  getEvent,
+  moveBlock,
+  updateEvent,
+} from "@/features/calendar/api";
+import { requestErrorMessage } from "@/lib/api/errors";
 import { notifyBusinessChanged } from "@/hooks/planning-refresh";
 import { toLocalDateTime } from "@/lib/datetime";
 

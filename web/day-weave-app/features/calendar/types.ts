@@ -1,15 +1,6 @@
 import type { TaskStatus } from "@/types/task-status";
 
-/** FastAPI 返回的原始结构 */
-export interface AgendaItemDTO {
-  id: string;
-  type: "task_block" | "calendar_event";
-  title: string;
-  start_time: string;
-  end_time: string;
-  task_id: string | null;
-  task_status: TaskStatus | null;
-}
+export type { AgendaItemDTO, CalendarEventInput, CalendarEventResponse, TaskTimeBlockResponse } from "@/types/api";
 
 /** 前端使用的结构 */
 export interface AgendaItem {
@@ -25,12 +16,4 @@ export interface AgendaItem {
 export interface ScheduleTaskInput {
   window_start: string;
   window_end: string;
-}
-
-export interface TaskTimeBlockResponse {
-  id: string;
-  task_id: string;
-  start_at: string;
-  end_at: string;
-  status: string;
 }

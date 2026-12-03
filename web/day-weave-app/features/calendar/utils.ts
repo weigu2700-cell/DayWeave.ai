@@ -1,4 +1,4 @@
-import type { AgendaItem } from "@/features/calendar/types";
+import type { AgendaItem } from "./types";
 
 export function getDailyAgenda(items: AgendaItem[], selectedDate: string): AgendaItem[] {
   // 按浏览器本地日期生成一天的起止边界

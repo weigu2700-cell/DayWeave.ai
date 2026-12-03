@@ -131,7 +131,7 @@ web/day-weave-app/
 - 路由树负责页面组合、Metadata、SEO 与 BFF。公开页面维持服务端输出，工作台布局在服务端确认会话。交互和主题留在原有 Client Component 边界。
 - Feature 维护各自的界面、DTO、请求函数和局部状态。任务与日历的互操作由 `app/(workspace)/_components` 组合。两者共用的任务状态由 `types/task-status.ts` 表达。
 - 浏览器用 Feature API 访问同源 `/api/*`，由 `lib/api/client.ts` 处理 JSON 与 HTTP 错误。Route Handler 通过 `lib/api/server/backend-fetch.ts` 调用 FastAPI，认证从 HttpOnly 会话读取。服务端布局直接查询后端当前用户。
-- 当前 `/api/chat` 是开发模式下的文本聊天入口。Next.js 校验来源和会话后，经 `features/chat/server/openai-chat.ts` 调用 Responses API。任务与日历数据未进入该模型请求，路由尚未接入 Python Agent Runtime。
+- 当前 `/api/chat` 是开发模式下的 Agent 入口。Next.js 校验来源和会话后，由 `lib/api/server/bff.ts` 透传到 FastAPI `/api/v1/agent/run`；开关在 `features/chat/server/chat-access.ts`，请求与响应类型来自 OpenAPI 生成的 `types/api`。
 
 ## 配置与运行
 

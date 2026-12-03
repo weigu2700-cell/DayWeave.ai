@@ -8,10 +8,8 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { getRequestFailure } from "@/lib/api/errors";
 import { editTask } from "@/features/tasks/api/tasks-api";
 import { creationFailureMessage } from "@/features/tasks/hooks/use-task-creation";
-import type {
-  TaskResponse, TaskConstraintsUpdateResponse, TaskCreateInput,
-} from "@/features/tasks/types";
-import { taskFormValues, taskFormChanges, taskFormPayload, type TaskFormValues } from "../utils/task-form";
+import type { TaskResponse, TaskConstraintsUpdateResponse, TaskCreateInput } from "@/features/tasks/types";
+import { taskFormValues, taskFormChanges, taskFormPayload, type TaskFormValues } from "../utils";
 import TaskPriorityBadge from "./task-priority-badge";
 
 type TaskFormProps = {
@@ -45,14 +43,7 @@ function editFailureMessage(cause: unknown): string {
   return `保存失败（HTTP ${error.status}），请检查后重试。`;
 }
 
-export function TaskForm({
-  initialTask,
-  onSuccess,
-  onCreate,
-  onCancel,
-  onSavingChange,
-  onDirtyChange,
-}: TaskFormProps) {
+export function TaskForm({ initialTask, onSuccess, onCreate, onCancel, onSavingChange, onDirtyChange }: TaskFormProps) {
   const id = useId();
   const [initial] = useState(() => taskFormValues(initialTask));
   const [values, setValues] = useState(initial);

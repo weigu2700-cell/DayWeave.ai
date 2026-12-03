@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { isChatDate } from "@/features/chat/types";
-import { canUseChat } from "@/features/chat/server/openai-chat";
+import { canUseChat } from "@/features/chat/server/chat-access";
 import ChatView from "@/features/chat/components/chat-view";
 
 export const metadata = { title: "小谱" };

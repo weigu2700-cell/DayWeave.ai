@@ -5,7 +5,7 @@ import { LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { logout } from "@/features/auth/api/auth-api";
 import { Button } from "@/components/ui/button";
-import { requestErrorMessage } from "@/lib/api/request-error-message";
+import { requestErrorMessage } from "@/lib/api/errors";
 
 export default function LogoutButton() {
   const [pending, setPending] = useState(false);

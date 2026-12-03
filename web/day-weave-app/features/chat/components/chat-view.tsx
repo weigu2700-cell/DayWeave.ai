@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Flower2, Plus, RotateCcw } from "lucide-react";
-import { sendChat } from "@/features/chat/api/chat-api";
+import { agentReplyText, sendChat } from "@/features/chat/api/chat-api";
 import type { ChatMessage } from "@/features/chat/types";
 import { getRequestFailure } from "@/lib/api/errors";
 import { Button } from "@/components/ui/button";
@@ -29,9 +29,9 @@ export default function ChatView({ date, enabled }: { date?: string; enabled: bo
     setStatus("pending");
     setError("");
     try {
-      const { text } = await sendChat(history, date, controller.signal);
+      const result = await sendChat(history, date, controller.signal);
       if (controller.signal.aborted) return;
-      setMessages([...history, { role: "assistant", content: text.slice(0, 8000) }]);
+      setMessages([...history, { role: "assistant", content: agentReplyText(result).slice(0, 8000) }]);
       setStatus("idle");
     } catch (cause) {
       if (controller.signal.aborted) return;
@@ -155,7 +155,9 @@ export default function ChatView({ date, enabled }: { date?: string; enabled: bo
           onStop={stop}
         />
         {enabled && (
-          <p className="mx-1 mt-1.5 text-xs text-(--dw-muted)">消息将发送至 OpenAI 生成建议。当前对话保存在此页面。</p>
+          <p className="mx-1 mt-1.5 text-xs text-(--dw-muted)">
+            消息将发送给小谱，可在对话中创建任务并自动排程。当前对话保存在此页面。
+          </p>
         )}
       </div>
     </section>

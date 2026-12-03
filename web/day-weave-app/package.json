@@ -8,7 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx,css}\"",
-    "format:check": "prettier --check \"**/*.{ts,tsx,css}\""
+    "format:check": "prettier --check \"**/*.{ts,tsx,css}\"",
+    "api:openapi": "cd ../../backend/day-waeve-server && uv run --locked python scripts/export_openapi.py --out ../../web/day-weave-app/types/api/openapi.json",
+    "api:types": "openapi-typescript types/api/openapi.json -o types/api/generated.ts",
+    "api:sync": "pnpm run api:openapi && pnpm run api:types",
+    "api:check": "pnpm run api:sync && git diff --exit-code -- types/api"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -31,6 +35,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.6.2",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3"

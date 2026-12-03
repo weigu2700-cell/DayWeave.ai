@@ -11,10 +11,9 @@ import { Input } from "@/components/ui/input";
 import { notifyBusinessChanged } from "@/hooks/planning-refresh";
 import { toDateKey } from "@/lib/datetime";
 import { useTaskCreation, creationFailureMessage } from "../hooks/use-task-creation";
-import { schedulingMessage } from "../utils/scheduling-message";
 import { useTasks } from "../hooks/use-tasks";
 import type { TaskListItem } from "@/features/tasks/types";
-import { isUnscheduledTask, taskDeadline } from "../utils/task-list";
+import { isUnscheduledTask, schedulingMessage, taskDeadline } from "../utils";
 import TaskEditDialog from "./task-edit-dialog";
 import { ScheduleTaskButton, TaskTitle } from "./task-row-actions";
 

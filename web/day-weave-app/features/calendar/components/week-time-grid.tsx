@@ -1,5 +1,5 @@
 import type { AgendaItem } from "@/features/calendar/types";
-import { getDailyAgenda } from "../utils/agenda-date";
+import { getDailyAgenda } from "../utils";
 import { toDateKey } from "@/lib/datetime";
 
 const timeFormat = new Intl.DateTimeFormat("zh-CN", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });

@@ -18,7 +18,7 @@ import {
 import { TaskForm } from "./task-form";
 import type { TaskCreateInput } from "@/features/tasks/types";
 import { useTaskCreation } from "../hooks/use-task-creation";
-import { schedulingMessage } from "../utils/scheduling-message";
+import { schedulingMessage } from "../utils";
 
 export function TaskCreateDialog() {
   const [open, setOpen] = useState(false);
@@ -34,9 +34,12 @@ export function TaskCreateDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={(nextOpen) => {
-      if (nextOpen || !saving.current) setOpen(nextOpen);
-    }}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (nextOpen || !saving.current) setOpen(nextOpen);
+      }}
+    >
       <DialogTrigger render={<Button className="dw-touch h-11 gap-2 rounded-full px-4 text-white sm:h-10" />}>
         <Plus className="size-4" />
         添加任务
@@ -56,7 +59,9 @@ export function TaskCreateDialog() {
         <TaskForm
           onCreate={handleCreate}
           onCancel={() => setOpen(false)}
-          onSavingChange={(value) => { saving.current = value; }}
+          onSavingChange={(value) => {
+            saving.current = value;
+          }}
         />
       </DialogContent>
     </Dialog>

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { login } from "@/features/auth/api/auth-api";
-import { requestErrorMessage } from "@/lib/api/request-error-message";
+import { requestErrorMessage } from "@/lib/api/errors";
 
 export default function LoginView() {
   const router = useRouter();

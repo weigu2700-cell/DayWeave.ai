@@ -1,8 +1,6 @@
-export interface PublicUser {
-  id: string;
-  username: string;
-  email: string;
-}
+import type { PublicUser } from "@/types/api";
+
+export type { PublicUser };
 
 export function isPublicUser(value: unknown): value is PublicUser {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {

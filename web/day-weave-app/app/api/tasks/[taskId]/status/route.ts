@@ -3,6 +3,7 @@ import { bffAccessError, bffError, proxyBackend } from "@/lib/api/server/bff";
 const ALLOWED_STATUSES = new Set(["pending", "in_progress", "completed", "cancelled"]);
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ taskId: string }> }) {
+  // proxyBackend 内部也会校验；这里提前拦截，避免先解析请求体与参数。
   const accessError = bffAccessError(request);
   if (accessError) return accessError;
 

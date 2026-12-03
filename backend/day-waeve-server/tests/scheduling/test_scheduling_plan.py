@@ -165,3 +165,39 @@ def test_elapsed_window_returns_no_blocks():
     plan = plan_schedule(request(span(-120, 0), window=span(-120, 0)))
     assert not plan.blocks
     assert plan.summaries[0].unallocated_minutes == 60
+
+
+def test_ten_hour_task_keeps_all_available_minutes_as_partial_plan():
+    """干净上下文下 10 小时任务按部分排程规则保留全部可用容量。"""
+    task = replace(TASK, estimated_minutes=600, allow_split=True)
+    plan = plan_schedule(
+        SchedulingInput(BASE, span(-120, 900), (span(0, 180), span(240, 480)), (task,))
+    )
+
+    summary = plan.summaries[0]
+    assert summary.allocated_minutes == 420
+    assert summary.unallocated_minutes == 180
+    assert summary.coverage == "partial"
+    assert summary.reason == "insufficient_capacity"
+    assert len(plan.blocks) == 2
+
+
+def test_ten_hour_task_with_occupied_capacity_is_unscheduled():
+    """体验记录中 unscheduled 的根因：前序任务已占满可用时间，而非规则缺陷。"""
+    task = replace(TASK, estimated_minutes=600, allow_split=True)
+    plan = plan_schedule(
+        SchedulingInput(
+            BASE,
+            span(-120, 900),
+            (span(0, 180), span(240, 480)),
+            (task,),
+            calendar_busy=(span(0, 180), span(240, 480)),
+        )
+    )
+
+    summary = plan.summaries[0]
+    assert summary.allocated_minutes == 0
+    assert summary.unallocated_minutes == 600
+    assert summary.coverage == "unscheduled"
+    assert summary.reason == "insufficient_capacity"
+    assert plan.blocks == ()

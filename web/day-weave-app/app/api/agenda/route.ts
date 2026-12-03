@@ -1,9 +1,6 @@
-import { bffAccessError, bffError, proxyBackend } from "@/lib/api/server/bff";
+import { bffError, proxyBackend } from "@/lib/api/server/bff";
 
 export function GET(request: Request) {
-  const accessError = bffAccessError(request);
-  if (accessError) return accessError;
-
   const { searchParams } = new URL(request.url);
   const windowsStart = searchParams.get("windows_start");
   const windowsEnd = searchParams.get("windows_end");
