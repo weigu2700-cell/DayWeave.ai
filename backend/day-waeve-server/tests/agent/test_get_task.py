@@ -20,7 +20,7 @@ from app.agent.tools.registry import ToolRegistry
 from app.domain.models import User
 from app.schemas.task import TaskCreate
 from tests.agent._execution_context import TEST_CONTEXT
-from tests.agent.test_runtime_integration import FakeGateway, assert_stats
+from tests.agent._test_runtime_integration_harness import FakeGateway, assert_stats
 
 
 def task_call(task_id: UUID) -> LLMFunctionCall:
