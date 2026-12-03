@@ -29,6 +29,12 @@ class Settings(BaseSettings):
         gt=0,
     )
 
+    agent_write_enabled: bool = Field(
+        default=False,
+        validation_alias="AGENT_WRITE_ENABLED",
+        description="是否开放 Agent 业务写入能力，仅应在本地开发环境开启",
+    )
+
     model_config = SettingsConfigDict(
         env_file=BACKEND_ROOT / ".env",
         env_file_encoding="utf-8",

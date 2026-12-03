@@ -83,3 +83,13 @@ async def open_task_reader(
     # Agent 每次调用独立打开 Session，并在返回工具结果前关闭。
     async with session_factory() as session:
         yield build_task_service(session)
+
+@asynccontextmanager
+async def open_create_tasks_and_schedule(
+    session_factory: Callable[
+        [], AbstractAsyncContextManager[AsyncSession]
+    ],
+) -> AsyncIterator[CreateTasksAndSchedule]:
+
+    async with session_factory() as session:
+        yield build_create_tasks_and_schedule(session)

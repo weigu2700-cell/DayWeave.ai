@@ -4,6 +4,7 @@ from app.agent.tools.errors import (
     ToolException,
     ToolNotFoundError,
     ToolResourceNotFoundError,
+    ToolWriteAlreadyAttemptedError,
 )
 import json
 
@@ -70,7 +71,12 @@ class ToolExecutor(ToolExecution):
         try:
             result = await self.invoke(call, context)
 
-        except (ToolNotFoundError, ToolArgumentsError, ToolResourceNotFoundError) as exc:
+        except (
+            ToolNotFoundError,
+            ToolArgumentsError,
+            ToolResourceNotFoundError,
+            ToolWriteAlreadyAttemptedError,
+        ) as exc:
             payload = construct_error(exc)
 
         else:
