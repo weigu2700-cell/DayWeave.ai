@@ -29,7 +29,7 @@ export default function WeekCalendar({
       <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold leading-5">我的日程</h2>
-          <p className="text-xs text-zinc-500">{dateRange.formatRange(days[0], days[6])}</p>
+          <p className="text-xs text-muted-foreground">{dateRange.formatRange(days[0], days[6])}</p>
         </div>
         {controls}
       </header>
@@ -46,9 +46,9 @@ export default function WeekCalendar({
               data-today={today}
               aria-pressed={selectedDate === key}
               onClick={() => onSelectDate(key)}
-              className="dw-week-date flex min-h-16 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[9px] py-2 text-zinc-800 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="dw-week-date flex min-h-16 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[9px] py-2 text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
             >
-              <span className="text-[11px] text-zinc-500">{weekdays[index]}</span>
+              <span className="text-[11px] text-muted-foreground">{weekdays[index]}</span>
               <span className="text-[19px] font-semibold tabular-nums leading-6">{date.getDate()}</span>
               <span className="dw-week-count" aria-hidden="true">
                 {count ? `${count} 项` : today ? "今天" : ""}

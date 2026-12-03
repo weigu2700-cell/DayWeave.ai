@@ -69,7 +69,7 @@ export default function TaskInbox({ onSchedule }: { onSchedule: (task: TaskListI
 
   return (
     <Card className="dw-glass-panel gap-0 py-0">
-      <CardHeader className="border-b border-zinc-100 px-4 py-3">
+      <CardHeader className="border-b border-border px-4 py-3">
         <CardTitle className="dw-inbox-header">
           <h2 className="dw-inbox-heading">
             <Inbox size={17} strokeWidth={1.7} aria-hidden="true" />

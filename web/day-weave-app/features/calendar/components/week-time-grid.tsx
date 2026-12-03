@@ -51,22 +51,22 @@ export default function WeekTimeGrid({
   return (
     <div className="dw-calendar-scroll">
       <section aria-label="周日程时间网格" className="dw-glass-panel dw-time-grid overflow-hidden">
-        <div className="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] border-b border-zinc-200">
-          <div className="grid place-items-center text-[10px] text-zinc-500">本地时间</div>
+        <div className="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] border-b border-border">
+          <div className="grid place-items-center text-[10px] text-muted-foreground">本地时间</div>
           {columns.map(({ day, date }) => (
             <button
               key={day}
               type="button"
               onClick={() => onSelect(day)}
               aria-pressed={day === selected}
-              className="border-l border-zinc-200 px-2 py-3 text-xs font-medium text-zinc-700 hover:bg-zinc-50 aria-pressed:bg-zinc-100"
+              className="border-l border-border px-2 py-3 text-xs font-medium text-foreground hover:bg-muted aria-pressed:bg-muted"
             >
               {date.getMonth() + 1}/{date.getDate()}
             </button>
           ))}
         </div>
         <div className="grid max-h-[450px] grid-cols-[52px_repeat(7,minmax(0,1fr))] overflow-y-auto">
-          <div className="bg-white text-right text-[10px] tabular-nums text-zinc-500">
+          <div className="bg-background text-right text-[10px] tabular-nums text-muted-foreground">
             {Array.from({ length: hours }, (_, idx) => (
               <div key={idx} className="h-8 pr-2 pt-1">
                 {String(firstHour + idx).padStart(2, "0")}:00

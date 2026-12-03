@@ -26,7 +26,7 @@ function TimeValue({ value, empty }: { value: string | null; empty: string }) {
 
 export default function TaskTimeRange({ task }: { task: TaskResponse }) {
   return (
-    <div className="mt-2 flex items-start gap-1.5 text-xs leading-5 text-zinc-600" aria-label="任务时间区间">
+    <div className="mt-2 flex items-start gap-1.5 text-xs leading-5 text-muted-foreground" aria-label="任务时间区间">
       <CalendarRange className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
       {task.earliest_start_at || task.deadline_at ? (
         <p className="flex min-w-0 flex-wrap items-baseline gap-x-1">

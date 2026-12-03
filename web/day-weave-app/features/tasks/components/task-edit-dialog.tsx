@@ -70,10 +70,10 @@ export default function TaskEditDialog({ taskId, onClose }: Props) {
         className="dw-glass-dialog dw-desktop-modal flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-3xl flex-col gap-0 overflow-hidden rounded-[28px] p-0 sm:max-w-3xl"
       >
         <DialogHeader className="dw-glass-dialog-header dw-glass-divider shrink-0 space-y-1 border-b px-5 py-5 pr-12 sm:px-7">
-          <DialogTitle className="text-xl font-semibold tracking-tight text-zinc-900">
+          <DialogTitle className="text-xl font-semibold tracking-tight text-foreground">
             {task && !["pending", "in_progress"].includes(task.status) ? "任务详情" : "编辑任务"}
           </DialogTitle>
-          <DialogDescription className="text-sm leading-6 text-zinc-500">
+          <DialogDescription className="text-sm leading-6 text-muted-foreground">
             修改任务信息和时间安排要求。
           </DialogDescription>
         </DialogHeader>
@@ -100,7 +100,7 @@ export default function TaskEditDialog({ taskId, onClose }: Props) {
           />
         ) : error ? (
           <div className="space-y-4 px-7 py-8">
-            <p role="alert" className="text-sm text-red-700">
+            <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
             <Button
@@ -114,7 +114,7 @@ export default function TaskEditDialog({ taskId, onClose }: Props) {
             </Button>
           </div>
         ) : (
-          <p role="status" className="px-7 py-10 text-sm text-zinc-500">
+          <p role="status" className="px-7 py-10 text-sm text-muted-foreground">
             正在加载任务详情…
           </p>
         )}
@@ -125,7 +125,7 @@ export default function TaskEditDialog({ taskId, onClose }: Props) {
             role="alert"
             className="dw-glass-divider shrink-0 space-y-3 focus:outline-2 focus:outline-offset-[-2px] border-t px-5 py-4 sm:px-7"
           >
-            <p className="text-sm text-zinc-700">还有未保存的修改，确定放弃吗？</p>
+            <p className="text-sm text-foreground">还有未保存的修改，确定放弃吗？</p>
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setConfirmClose(false)}>
                 继续编辑

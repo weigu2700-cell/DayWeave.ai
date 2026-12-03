@@ -158,9 +158,9 @@ function AgendaItemForm({
           </label>
         </div>
       </fieldset>
-      {block && !locked && <p className="text-xs text-zinc-600">调整开始时间时保留原排程时长。</p>}
+      {block && !locked && <p className="text-xs text-muted-foreground">调整开始时间时保留原排程时长。</p>}
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}

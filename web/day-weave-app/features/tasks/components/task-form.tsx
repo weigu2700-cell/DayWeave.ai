@@ -29,8 +29,8 @@ type TaskFormProps = {
     }
 );
 
-const fieldClass = "h-11 w-full min-w-0 rounded-full px-4 text-sm text-zinc-900 [&_select]:h-11 [&_select]:pl-4";
-const labelClass = "block text-sm font-medium text-zinc-700";
+const fieldClass = "h-11 w-full min-w-0 rounded-full px-4 text-sm text-foreground [&_select]:h-11 [&_select]:pl-4";
+const labelClass = "block text-sm font-medium text-foreground";
 
 function editFailureMessage(cause: unknown): string {
   const error = getRequestFailure(cause);
@@ -134,15 +134,15 @@ export function TaskForm({ initialTask, onSuccess, onCreate, onCancel, onSavingC
     >
       <div className="min-h-0 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7">
         {readOnly && (
-          <p className="dw-glass-inset mb-5 rounded-2xl px-4 py-3 text-sm text-zinc-600">
+          <p className="dw-glass-inset mb-5 rounded-2xl px-4 py-3 text-sm text-muted-foreground">
             该任务已完成或取消，仅可查看任务信息。
           </p>
         )}
         <fieldset disabled={submitting || readOnly} className="grid min-w-0 gap-6 sm:grid-cols-2 sm:gap-8">
           <section className="min-w-0 space-y-4" aria-label="基本信息">
             <div>
-              <h3 className="text-sm font-semibold text-zinc-900">基本信息</h3>
-              <p className="mt-1 text-xs text-zinc-500">任务内容与投入时间</p>
+              <h3 className="text-sm font-semibold text-foreground">基本信息</h3>
+              <p className="mt-1 text-xs text-muted-foreground">任务内容与投入时间</p>
             </div>
             <div className="space-y-1.5">
               <label htmlFor={`${id}-title`} className={labelClass}>
@@ -170,7 +170,7 @@ export function TaskForm({ initialTask, onSuccess, onCreate, onCancel, onSavingC
                 placeholder="补充任务内容与完成要求"
                 maxLength={500}
                 rows={3}
-                className="dw-glass-inset min-h-24 w-full resize-y rounded-2xl border px-4 py-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+                className="dw-glass-inset min-h-24 w-full resize-y rounded-2xl border px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
               />
             </div>
             <div className="space-y-1.5">
@@ -188,7 +188,7 @@ export function TaskForm({ initialTask, onSuccess, onCreate, onCancel, onSavingC
                   required
                   className={`${fieldClass} pr-16`}
                 />
-                <span className="pointer-events-none absolute top-1/2 right-5 -translate-y-1/2 text-sm text-zinc-500">
+                <span className="pointer-events-none absolute top-1/2 right-5 -translate-y-1/2 text-sm text-muted-foreground">
                   分钟
                 </span>
               </div>
@@ -214,8 +214,8 @@ export function TaskForm({ initialTask, onSuccess, onCreate, onCancel, onSavingC
           </section>
           <section className="dw-glass-divider min-w-0 space-y-4 sm:border-l sm:pl-8" aria-label="时间安排">
             <div>
-              <h3 className="text-sm font-semibold text-zinc-900">时间安排</h3>
-              <p className="mt-1 text-xs text-zinc-500">按当前设备时区显示，留空表示不限制</p>
+              <h3 className="text-sm font-semibold text-foreground">时间安排</h3>
+              <p className="mt-1 text-xs text-muted-foreground">按当前设备时区显示，留空表示不限制</p>
             </div>
             {dateField("earliest_start_at", "最早开始时间")}
             {dateField("deadline_at", "截止时间")}
@@ -228,15 +228,15 @@ export function TaskForm({ initialTask, onSuccess, onCreate, onCancel, onSavingC
                 className="size-4 shrink-0 accent-zinc-900"
               />
               <span>
-                <span className="block text-sm font-medium text-zinc-700">允许拆分任务</span>
-                <span className="mt-1 block text-xs text-zinc-500">允许分时段完成</span>
+                <span className="block text-sm font-medium text-foreground">允许拆分任务</span>
+                <span className="mt-1 block text-xs text-muted-foreground">允许分时段完成</span>
               </span>
             </label>
             <div className="dw-glass-inset flex gap-2.5 rounded-2xl px-3 py-3" role="note">
-              <Info className="mt-0.5 size-4 shrink-0 text-zinc-500" aria-hidden="true" />
+              <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <div>
-                <p className="text-sm font-medium text-zinc-700">{editing ? "排程提醒" : "关于自动排程"}</p>
-                <p className="mt-1 text-xs leading-6 text-zinc-500">
+                <p className="text-sm font-medium text-foreground">{editing ? "排程提醒" : "关于自动排程"}</p>
+                <p className="mt-1 text-xs leading-6 text-muted-foreground">
                   {editing
                     ? "修改时间约束可能导致原有排程失效，需要重新安排任务。"
                     : "任务创建后，可根据空闲时间安排。"}
@@ -251,7 +251,7 @@ export function TaskForm({ initialTask, onSuccess, onCreate, onCancel, onSavingC
             id={`${id}-error`}
             tabIndex={-1}
             role="alert"
-            className="dw-glass-error mt-5 rounded-2xl px-4 py-3 text-sm text-red-700 focus:outline-2 focus:outline-offset-2"
+            className="dw-glass-error mt-5 rounded-2xl px-4 py-3 text-sm text-destructive focus:outline-2 focus:outline-offset-2"
           >
             {error}
           </div>
@@ -261,7 +261,7 @@ export function TaskForm({ initialTask, onSuccess, onCreate, onCancel, onSavingC
         style={{ background: "var(--dw-surface, white)" }}
         className="dw-glass-dialog-footer dw-glass-divider shrink-0 flex items-center justify-between gap-3 border-t px-5 py-4 sm:px-7"
       >
-        <p className="hidden text-xs text-zinc-500 sm:block" aria-live="polite">
+        <p className="hidden text-xs text-muted-foreground sm:block" aria-live="polite">
           {editing
             ? readOnly
               ? "任务详情"
@@ -278,7 +278,7 @@ export function TaskForm({ initialTask, onSuccess, onCreate, onCancel, onSavingC
             onClick={onCancel}
             variant="secondary"
             disabled={submitting}
-            className="h-11 rounded-full px-5 text-sm text-zinc-700"
+            className="h-11 rounded-full px-5 text-sm text-foreground"
           >
             {readOnly ? "关闭" : "取消"}
           </Button>
@@ -286,7 +286,7 @@ export function TaskForm({ initialTask, onSuccess, onCreate, onCancel, onSavingC
             <Button
               type="submit"
               disabled={submitting || (editing && !dirty)}
-              className="h-11 min-w-28 rounded-full px-5 text-sm text-white"
+              className="h-11 min-w-28 rounded-full px-5 text-sm text-primary-foreground"
             >
               {submitting ? (editing ? "保存中…" : "创建中…") : editing ? "保存修改" : "创建任务"}
             </Button>

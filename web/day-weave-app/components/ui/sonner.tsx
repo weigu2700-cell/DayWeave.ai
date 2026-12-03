@@ -3,11 +3,13 @@
 import { CircleCheck, CircleX, Info, TriangleAlert, LoaderCircle, X } from "lucide-react";
 
 import { Toaster as Sonner, type ToasterProps } from "sonner";
+import { useTheme } from "next-themes";
 
 const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
+  const { resolvedTheme } = useTheme();
   return (
     <Sonner
-      theme="light"
+      theme={resolvedTheme === "dark" ? "dark" : "light"}
       position="top-right"
       offset={24}
       mobileOffset={{ top: 68, left: 12, right: 12 }}
@@ -16,11 +18,11 @@ const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
       duration={3500}
       closeButton
       icons={{
-        success: <CircleCheck className="size-5 text-emerald-600" />,
-        error: <CircleX className="size-5 text-red-600" />,
-        info: <Info className="size-5 text-blue-600" />,
-        warning: <TriangleAlert className="size-5 text-amber-600" />,
-        loading: <LoaderCircle className="size-5 animate-spin text-zinc-500" />,
+        success: <CircleCheck className="size-5 text-foreground" />,
+        error: <CircleX className="size-5 text-destructive" />,
+        info: <Info className="size-5 text-foreground" />,
+        warning: <TriangleAlert className="size-5 text-foreground" />,
+        loading: <LoaderCircle className="size-5 animate-spin text-muted-foreground" />,
         close: <X className="size-4" />,
       }}
       {...props}
@@ -39,12 +41,12 @@ const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
           title: `
             text-sm font-medium
             leading-5 tracking-tight
-            text-zinc-900
+            text-foreground
           `,
 
           description: `
             text-xs leading-relaxed
-            text-zinc-500
+            text-muted-foreground
           `,
 
           icon: `

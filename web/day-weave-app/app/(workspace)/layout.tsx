@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import WorkspaceShell from "@/app/(workspace)/_components/workspace-shell";
 import { redirect } from "next/navigation";
 import { getCurrentUserResult } from "@/features/auth/server/current-user";
+import { canUseChat } from "@/features/chat/server/chat-access";
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
@@ -26,5 +27,5 @@ async function WorkspaceContent({ children }: { children: ReactNode }) {
   }
 
   if (!result.user) redirect("/login");
-  return <WorkspaceShell user={result.user}>{children}</WorkspaceShell>;
+  return <WorkspaceShell user={result.user} chatEnabled={canUseChat()}>{children}</WorkspaceShell>;
 }

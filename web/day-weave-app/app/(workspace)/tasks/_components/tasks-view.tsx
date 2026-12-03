@@ -9,7 +9,6 @@ import DataState from "@/components/ui/data-state";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { patchTaskStatus } from "@/features/tasks/api/tasks-api";
-import { TaskCreateDialog } from "@/features/tasks/components/task-create-dialog";
 import TaskEditDialog from "@/features/tasks/components/task-edit-dialog";
 import TaskPriorityBadge from "@/features/tasks/components/task-priority-badge";
 import TaskTimeRange from "@/features/tasks/components/task-time-range";
@@ -34,9 +33,8 @@ export default function TasksView() {
       <header className="dw-page-header">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">任务管理</h1>
-          <p className="mt-2 text-sm text-zinc-600">管理任务、状态和排程。</p>
+          <p className="mt-2 text-sm text-muted-foreground">管理任务、状态和排程。</p>
         </div>
-        <TaskCreateDialog />
       </header>
       <TaskList />
     </section>
@@ -83,10 +81,10 @@ function TaskList() {
   return (
     <Card className="dw-glass-panel gap-0 py-0">
       <CardContent className="px-0">
-        <div className="flex flex-wrap items-center gap-2 border-b border-zinc-100 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
           <div className="relative min-w-48 flex-1">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-zinc-500"
+              className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
             <Input
@@ -125,7 +123,7 @@ function TaskList() {
         )}
         {hasData && visible.length > 0 && (
           <div className="overflow-x-auto">
-            <div className="dw-task-table-row dw-list-heading bg-zinc-50" aria-hidden="true">
+            <div className="dw-task-table-row dw-list-heading bg-muted" aria-hidden="true">
               <span>任务</span>
               <span>优先级</span>
               <span>状态</span>
@@ -155,7 +153,7 @@ function TaskList() {
                   <li key={task.id} className="dw-task-table-row">
                     <div className="min-w-0">
                       <TaskTitle title={task.title} onClick={() => setEditing(task.id)} />
-                      <p className="mt-1 text-xs text-zinc-500">{task.estimated_minutes} 分钟</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{task.estimated_minutes} 分钟</p>
                       <TaskTimeRange task={task} />
                     </div>
                     <span>
@@ -169,7 +167,7 @@ function TaskList() {
                         {statuses[task.status]}
                       </span>
                     </span>
-                    <span>{scheduleAction || <span className="text-xs text-zinc-500">—</span>}</span>
+                    <span>{scheduleAction || <span className="text-xs text-muted-foreground">—</span>}</span>
                     <div className="flex flex-wrap gap-1">
                       {active && (
                         <>
@@ -206,7 +204,7 @@ function TaskList() {
                       )}
                     </div>
                     {confirmCancel === task.id && (
-                      <div className="col-span-full mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-zinc-50 p-3 text-sm">
+                      <div className="col-span-full mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-muted p-3 text-sm">
                         <span>取消后，该任务及其安排将从日历中隐藏。</span>
                         <Button
                           type="button"

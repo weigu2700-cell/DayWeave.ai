@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { ArrowDown, MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
-import { TaskCreateDialog } from "@/features/tasks/components/task-create-dialog";
 import TaskInbox from "@/features/tasks/components/task-inbox";
 import type { TaskListItem } from "@/features/tasks/types";
 import TaskPlanningDialog from "../../_components/task-planning-dialog";
@@ -22,7 +21,7 @@ export default function TodayView() {
     return () => clearTimeout(timer);
   }, []);
   return (
-    <article className="dw-page">
+    <article className="dw-page dw-page-home">
       <header className="dw-page-header dw-today-header max-[390px]:flex-wrap">
         <div>
           <p className="dw-date-label">{today || " "}</p>
@@ -31,7 +30,7 @@ export default function TodayView() {
         <div className="flex items-center gap-2 max-[390px]:flex-wrap">
           <Link
             href={selectedDate ? `/chat?date=${selectedDate}` : "/chat"}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-(--dw-control-radius) px-2.5 text-[13px] font-semibold whitespace-nowrap text-(--dw-primary) hover:bg-(--dw-action-soft) focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--dw-focus)"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-(--dw-control-radius) px-2.5 text-[13px] font-semibold whitespace-nowrap text-(--dw-primary) hover:bg-(--dw-action-soft) focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--dw-focus) min-[1101px]:hidden"
           >
             <MessageCircle size={16} aria-hidden="true" /> 问小谱
           </Link>
@@ -41,7 +40,6 @@ export default function TodayView() {
           >
             待安排 <ArrowDown size={15} aria-hidden="true" />
           </a>
-          <TaskCreateDialog />
         </div>
       </header>
       <div className="dw-home-grid">

@@ -7,6 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { login } from "@/features/auth/api/auth-api";
 import { requestErrorMessage } from "@/lib/api/errors";
+import Link from "next/link";
+import { BrandMark } from "@/components/brand-mark";
 
 export default function LoginView() {
   const router = useRouter();
@@ -33,17 +35,22 @@ export default function LoginView() {
   }
 
   return (
-    <main className="flex min-h-screen w-full items-center justify-center p-6">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>登录有谱</CardTitle>
+    <main className="flex min-h-dvh w-full items-center justify-center bg-muted p-6">
+      <Card className="w-full max-w-md gap-8 rounded-3xl border-border bg-background p-8 shadow-none sm:p-10">
+        <CardHeader className="gap-3 p-0">
+          <Link href="/" className="mb-5 inline-flex w-fit items-center gap-3 text-base font-semibold" aria-label="有谱首页">
+            <span className="grid size-10 place-items-center rounded-xl bg-foreground text-background"><BrandMark /></span>
+            有谱 <span className="text-sm font-normal text-muted-foreground">DayWeave</span>
+          </Link>
+          <CardTitle className="text-2xl font-semibold">登录有谱</CardTitle>
           <CardDescription>使用邮箱和密码进入工作台。</CardDescription>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <CardContent className="p-0">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <label className="flex flex-col gap-1.5 text-sm">
               邮箱
               <Input
+                className="h-11 rounded-xl px-3"
                 type="email"
                 name="email"
                 autoComplete="email"
@@ -55,6 +62,7 @@ export default function LoginView() {
             <label className="flex flex-col gap-1.5 text-sm">
               密码
               <Input
+                className="h-11 rounded-xl px-3"
                 type="password"
                 name="password"
                 autoComplete="current-password"
@@ -68,7 +76,7 @@ export default function LoginView() {
                 {error}
               </p>
             )}
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" className="h-11 rounded-xl" disabled={pending}>
               {pending ? "登录中…" : "登录"}
             </Button>
           </form>

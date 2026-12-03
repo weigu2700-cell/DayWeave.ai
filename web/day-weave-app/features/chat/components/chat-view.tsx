@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Flower2, Plus, RotateCcw } from "lucide-react";
+import { Plus, RotateCcw } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
 import { agentReplyText, sendChat } from "@/features/chat/api/chat-api";
 import type { ChatMessage } from "@/features/chat/types";
 import { getRequestFailure } from "@/lib/api/errors";
 import { Button } from "@/components/ui/button";
 import AiInput from "./ai-input";
 
-export default function ChatView({ date, enabled }: { date?: string; enabled: boolean }) {
+export default function ChatView({ date, enabled, compact = false }: { date?: string; enabled: boolean; compact?: boolean }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [status, setStatus] = useState<"idle" | "pending" | "error" | "stopped">("idle");
@@ -60,13 +61,13 @@ export default function ChatView({ date, enabled }: { date?: string; enabled: bo
 
   return (
     <section
-      className="mx-auto grid px-3 pt-4 pb-5 min-[761px]:px-[clamp(24px,3.1vw,48px)] min-[761px]:pt-7 min-[761px]:pb-11 min-h-[min(760px,83dvh)] max-w-[940px] grid-rows-[auto_minmax(0,1fr)_auto] text-(--dw-ink) max-[760px]:min-h-[72dvh]"
+      className={`${compact ? "dw-chat-compact" : "mx-auto grid px-3 pt-4 pb-5 min-[761px]:px-[clamp(24px,3.1vw,48px)] min-[761px]:pt-7 min-[761px]:pb-11 min-h-[min(760px,83dvh)] max-w-[940px] grid-rows-[auto_minmax(0,1fr)_auto] text-(--dw-ink) max-[760px]:min-h-[72dvh]"}`}
       aria-labelledby="chat-title"
     >
       <header className="flex items-center justify-between gap-3 border-b border-(--dw-line) pb-4">
         <div className="flex items-center gap-3">
           <span className="grid size-10.5 shrink-0 place-items-center rounded-(--dw-control-radius) bg-(--dw-action-soft) text-(--dw-primary)">
-            <Flower2 size={21} aria-hidden="true" />
+            <BrandMark />
           </span>
           <div>
             <h1 id="chat-title" className="text-[25px] font-[650]">
@@ -102,7 +103,7 @@ export default function ChatView({ date, enabled }: { date?: string; enabled: bo
       >
         {messages.length === 0 ? (
           <div className="mx-auto my-[clamp(18px,9vh,100px)] max-w-lg">
-            <h2 className="text-[clamp(26px,4vw,38px)] font-[650] tracking-[-0.04em]">今天想安排什么？</h2>
+            <h2 className={compact ? "text-xl font-semibold" : "text-[clamp(26px,4vw,38px)] font-[650] tracking-[-0.04em]"}>今天想安排什么？</h2>
             <p className="mt-2.5 mb-4.5 text-(--dw-muted)">
               {enabled ? "说说要做的事，小谱可以帮你拆分步骤、估算时间和整理优先级。" : "小谱的对话服务尚未启用。"}
             </p>

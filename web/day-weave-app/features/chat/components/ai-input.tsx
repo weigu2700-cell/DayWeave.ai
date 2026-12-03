@@ -46,7 +46,7 @@ export default function AiInput({ draft, enabled, pending, onChange, onSend, onS
         <Button
           type="button"
           size="icon"
-          className="size-11 shrink-0 bg-(--dw-primary) text-white hover:bg-(--dw-primary)/90"
+          className="size-11 shrink-0 bg-(--dw-primary) text-primary-foreground hover:bg-(--dw-primary)/90"
           onClick={onStop}
           aria-label="停止回复"
         >
@@ -56,7 +56,7 @@ export default function AiInput({ draft, enabled, pending, onChange, onSend, onS
         <Button
           type="submit"
           size="icon"
-          className="size-11 shrink-0 bg-(--dw-primary) text-white hover:bg-(--dw-primary)/90"
+          className="size-11 shrink-0 bg-(--dw-primary) text-primary-foreground hover:bg-(--dw-primary)/90"
           disabled={!enabled || !draft.trim()}
           aria-label="发送消息"
         >

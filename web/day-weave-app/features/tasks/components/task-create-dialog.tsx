@@ -40,7 +40,7 @@ export function TaskCreateDialog() {
         if (nextOpen || !saving.current) setOpen(nextOpen);
       }}
     >
-      <DialogTrigger render={<Button className="dw-touch h-11 gap-2 rounded-full px-4 text-white sm:h-10" />}>
+      <DialogTrigger render={<Button className="dw-touch h-11 gap-2 rounded-full px-4 text-primary-foreground sm:h-10" />}>
         <Plus className="size-4" />
         添加任务
       </DialogTrigger>
@@ -50,8 +50,8 @@ export function TaskCreateDialog() {
         className="dw-glass-dialog dw-desktop-modal flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-3xl flex-col gap-0 overflow-hidden sm:max-w-3xl rounded-[32px] p-0"
       >
         <DialogHeader className="dw-glass-dialog-header dw-glass-divider shrink-0 space-y-1 border-b px-5 py-4 pr-12 text-left sm:px-7">
-          <DialogTitle className="text-xl font-semibold tracking-tight text-zinc-900">创建新任务</DialogTitle>
-          <DialogDescription className="text-sm leading-6 text-zinc-500">
+          <DialogTitle className="text-xl font-semibold tracking-tight text-foreground">创建新任务</DialogTitle>
+          <DialogDescription className="text-sm leading-6 text-muted-foreground">
             记录你的待办事项，设置时间约束，让每件事都有安排。
           </DialogDescription>
         </DialogHeader>

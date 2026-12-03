@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, LayoutGrid, ListChecks, MessageCircle } from "lucide-react";
+import { CalendarDays, LayoutGrid, ListChecks, MessageCircle, UsersRound, Wallet } from "lucide-react";
 
 const links = [
   { path: "/home", title: "我的一天", Icon: LayoutGrid },
-  { path: "/tasks", title: "全部任务", Icon: ListChecks, MessageCircle },
+  { path: "/tasks", title: "全部任务", Icon: ListChecks },
   { path: "/calendar", title: "日历", Icon: CalendarDays },
+  { path: "/family", title: "家庭", Icon: UsersRound },
+  { path: "/finance", title: "记账", Icon: Wallet },
   { path: "/chat", title: "小谱", Icon: MessageCircle },
 ];
 

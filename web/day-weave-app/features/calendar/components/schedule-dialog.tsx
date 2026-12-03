@@ -100,7 +100,7 @@ export default function ScheduleDialog({
             </div>
           </fieldset>
           {error && (
-            <p className="text-sm text-red-700" role="alert">
+            <p className="text-sm text-destructive" role="alert">
               {error}
             </p>
           )}

@@ -1,10 +1,10 @@
 .dw-public {
-  background: #f5f7f9;
-  color: #1a3044;
+  background: rgb(var(--dw-tone-245));
+  color: rgb(var(--dw-tone-45));
   min-height: 100dvh;
 }
 .dw-public :focus-visible {
-  outline: 3px solid #2868a6;
+  outline: 3px solid rgb(var(--dw-tone-95));
   outline-offset: 4px;
 }
 .dw-public-nav,
@@ -17,7 +17,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #d9e1e8;
+  border-bottom: 1px solid rgb(var(--dw-tone-225));
 }
 .dw-public-nav nav,
 .dw-wordmark,
@@ -44,13 +44,13 @@
   font-size: 15px;
 }
 .dw-wordmark span {
-  background: #2868a6;
+  background: rgb(var(--dw-tone-95));
   border-radius: 12px;
   padding: 8px;
   color: white;
   box-shadow:
-    inset 0 1px 1px #ffffff44,
-    0 3px 6px #12385d26;
+    inset 0 1px 1px rgb(var(--dw-tone-255) / 0.267),
+    0 3px 6px rgb(var(--dw-tone-50) / 0.149);
 }
 .dw-intro {
   padding: clamp(48px, 8vw, 104px) 0;
@@ -69,7 +69,7 @@
 .dw-intro p,
 .dw-guide p,
 .dw-public-explain dd {
-  color: #475f70;
+  color: rgb(var(--dw-tone-90));
   line-height: 1.85;
 }
 .dw-intro > div > p {
@@ -81,8 +81,8 @@
   gap: 22px;
 }
 .dw-public-primary {
-  background: #245d93;
-  color: #fff;
+  background: rgb(var(--dw-tone-85));
+  color: rgb(var(--dw-tone-255));
   border-radius: 30px;
   width: fit-content;
   padding: 12px 22px;
@@ -93,11 +93,11 @@
   text-underline-offset: 4px;
 }
 .dw-day-example {
-  background: #fff;
-  border: 1px solid #dce3ea;
+  background: rgb(var(--dw-tone-255));
+  border: 1px solid rgb(var(--dw-tone-225));
   border-radius: 26px;
   padding: clamp(22px, 3vw, 38px);
-  box-shadow: 0 18px 36px -24px #36567680;
+  box-shadow: 0 18px 36px -24px rgb(var(--dw-tone-80) / 0.502);
 }
 .dw-day-example figcaption {
   margin-bottom: 28px;
@@ -113,19 +113,19 @@
 .dw-day-example dt {
   font-variant-numeric: tabular-nums;
   font-size: 14px;
-  color: #415d73;
+  color: rgb(var(--dw-tone-90));
 }
 .dw-day-example dd {
   flex: 1;
   border-radius: 13px;
   padding: 14px 17px;
-  background: #f8e9e2;
-  color: #6d3c29;
+  background: rgb(var(--dw-tone-235));
+  color: rgb(var(--dw-tone-70));
   font-weight: 650;
 }
 .dw-day-example dl div + div dd {
-  background: #e2effb;
-  color: #254e77;
+  background: rgb(var(--dw-tone-235));
+  color: rgb(var(--dw-tone-70));
 }
 .dw-day-example small {
   display: block;
@@ -140,7 +140,7 @@
 }
 .dw-public-explain {
   padding: 36px 0 64px;
-  border-top: 1px solid #d9e1e8;
+  border-top: 1px solid rgb(var(--dw-tone-225));
 }
 .dw-public h2 {
   font-size: clamp(23px, 3vw, 32px);
@@ -160,7 +160,7 @@
 }
 .dw-public-explain a,
 .dw-guide header a {
-  color: #245d93;
+  color: rgb(var(--dw-tone-85));
 }
 .dw-guide header {
   margin: 56px 0 42px;
@@ -181,7 +181,7 @@
   gap: 14px;
   padding: 21px;
   border-radius: 16px;
-  background: #e8eff5;
+  background: rgb(var(--dw-tone-240));
   height: fit-content;
 }
 .dw-guide-body article section {
@@ -223,3 +223,16 @@
     margin-top: 34px;
   }
 }
+
+/* The public site uses the same neutral surfaces as the workspace. */
+.dw-public { background: var(--background); color: var(--foreground); }
+.dw-public :focus-visible { outline-color: var(--foreground); }
+.dw-wordmark > span { background: var(--foreground); color: var(--background); box-shadow: none; border-radius: 10px; }
+.dw-wordmark > span .dayweave-mark { padding: 0; background: none; color: inherit; box-shadow: none; }
+.dw-public-primary { background: var(--foreground); color: var(--background); border-radius: 10px; }
+.dw-day-example { background: var(--card); border-color: var(--border); box-shadow: none; }
+.dw-day-example dd { background: var(--event-fill); color: var(--event-ink); }
+.dw-day-example dl div + div dd { background: var(--task-fill); color: var(--task-ink); }
+.dw-guide-body nav { background: var(--muted); color: var(--foreground); }
+.dw-public-explain a, .dw-guide header a { color: var(--foreground); }
+.dw-skip { background: var(--background); color: var(--foreground); }

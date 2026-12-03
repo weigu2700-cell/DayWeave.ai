@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Flower2 } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
 import "@/features/marketing/product.css";
+import "@/features/marketing/product-redesign.css";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
@@ -12,13 +13,14 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       <header className="dw-public-nav">
         <Link href="/" className="dw-wordmark">
           <span>
-            <Flower2 aria-hidden="true" />
+            <BrandMark />
           </span>
           有谱 <small>DayWeave</small>
         </Link>
         <nav aria-label="网站导航">
+          <Link href="/#features-title">产品功能</Link>
           <Link href="/guide">使用指南</Link>
-          <Link href="/login">登录</Link>
+          <Link className="dw-public-signin" href="/login">登录</Link>
         </nav>
       </header>
       {children}

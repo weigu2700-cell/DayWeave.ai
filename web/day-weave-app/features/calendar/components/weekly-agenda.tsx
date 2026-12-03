@@ -129,7 +129,7 @@ export default function WeeklyAgenda({
               <ChevronRight />
             </Button>
             {full && (
-              <div className="flex items-center gap-0.5 rounded-[9px] bg-zinc-100 p-0.5">
+              <div className="flex items-center gap-0.5 rounded-[9px] bg-muted p-0.5">
                 <Button
                   type="button"
                   size="sm"

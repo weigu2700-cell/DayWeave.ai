@@ -1,0 +1,111 @@
+/* A restrained neutral palette shared by the workspace and its portalled dialogs. */
+:is(.dw-workspace.dw-family, .dw-desktop-modal.dw-glass-dialog) {
+  --background: #fbfaf5;
+  --muted: #f1f0e9;
+  --accent: #efeee7;
+  --border: #e3e2da;
+  --dw-primary: var(--foreground);
+  --dw-secondary: var(--muted-foreground);
+  --dw-ink: var(--foreground);
+  --dw-muted: var(--muted-foreground);
+  --dw-base: var(--muted);
+  --dw-surface: var(--background);
+  --dw-line: var(--border);
+  --dw-focus: var(--foreground);
+  --dw-selected: var(--accent);
+  --dw-action-soft: var(--muted);
+  --dw-event-ink: var(--event-ink);
+  --dw-event-fill: var(--event-fill);
+  --dw-task-ink: var(--task-ink);
+  --dw-task-fill: var(--task-fill);
+  --dw-radius: 18px;
+  --dw-control-radius: 10px;
+  --dw-shadow: none;
+  color-scheme: inherit;
+}
+.dark :is(.dw-workspace.dw-family, .dw-desktop-modal.dw-glass-dialog) {
+  --background: #292929;
+  --muted: #222;
+  --accent: #3b3b3b;
+  --border: rgb(255 255 255 / 12%);
+}
+.dw-workspace.dw-desktop { background: var(--dw-base); background-image: none; gap: 10px; padding: 10px; }
+.dw-family .dw-rail, .dw-app-header, .dw-agent-panel { background: var(--dw-surface); border-color: var(--dw-line); }
+.dw-family .dw-brand-mark { background: var(--foreground); color: var(--background); box-shadow: none; border-radius: 10px; }
+.dw-family .dw-rail-nav a { color: var(--dw-muted); }
+.dw-family .dw-rail-nav a:hover { background: var(--dw-action-soft); color: var(--dw-ink); }
+.dw-family .dw-rail-nav a[aria-current="page"] { background: var(--dw-selected); border-color: transparent; color: var(--dw-ink); box-shadow: none; }
+.dw-family .dw-mobile-nav { background: var(--dw-surface); border-color: var(--dw-line); backdrop-filter: none; }
+.dw-family .dw-home-grid .dw-day-panel { background: var(--dw-surface); }
+.dw-family .dw-week-date { background: var(--dw-action-soft); border-color: transparent; color: var(--dw-ink); }
+.dw-family .dw-week-date:hover { background: var(--dw-selected); }
+.dw-family .dw-week-date[aria-pressed="true"] { background: var(--dw-primary); border-color: var(--dw-primary); color: var(--background); box-shadow: none; }
+.dw-family .dw-week-date[aria-pressed="true"] > span { color: var(--background); }
+.dw-family .dw-day-band, .dw-family .dw-next-item { background: var(--dw-action-soft); border-color: var(--dw-line); color: var(--dw-ink); }
+.dw-family .dw-next-item:hover, .dw-family :is(.dw-agenda-row, .dw-agenda-entry, .dw-task-table-row):hover { background: var(--dw-selected); }
+.dw-family .dw-band-track button { background: var(--dw-event-fill); border-color: var(--dw-event-ink); }
+.dw-family .dw-band-track button[data-kind="task_block"] { background: var(--dw-task-fill); border-color: var(--dw-task-ink); }
+.dw-family .dw-agenda-entry .dw-entry-marker { background: var(--dw-event-ink); }
+.dw-family .dw-agenda-entry[data-kind="task_block"] .dw-entry-marker { background: var(--dw-task-ink); }
+.dw-family .dw-band-now { background: var(--dw-primary); }
+.dw-family :is(.dw-task-status, .dw-task-status[data-status], .dw-task-priority, .dw-task-priority[data-priority]) { background: var(--dw-action-soft); border-color: var(--dw-line); color: var(--dw-ink); }
+.dw-family .dw-grid-event { background: var(--dw-event-fill); border-color: var(--dw-event-fill); border-left-color: var(--dw-event-ink); color: var(--dw-event-ink); }
+.dw-family .dw-grid-event[data-kind="task_block"] { background: var(--dw-task-fill); border-color: var(--dw-task-fill); border-left-color: var(--dw-task-ink); color: var(--dw-task-ink); }
+.dw-family .dw-task-priority[data-priority="2"] { background: var(--attention-fill); border-color: transparent; color: var(--attention-ink); }
+.dw-family .dw-task-priority[data-priority="3"] { background: var(--event-fill); border-color: transparent; color: var(--event-ink); }
+.dw-family .dw-task-status[data-status="completed"] { background: var(--task-fill); color: var(--task-ink); }
+:is(.dw-family, .dw-desktop-modal) :is(.dw-glass-primary, .dw-glass-secondary, .dw-glass-quiet, .dw-glass-field, .dw-glass-inset) { box-shadow: none; }
+:is(.dw-family, .dw-desktop-modal) .dw-glass-primary { background: var(--dw-primary); border-color: var(--dw-primary); color: var(--background); }
+:is(.dw-family, .dw-desktop-modal) .dw-glass-primary:hover:not(:disabled) { background: var(--dw-muted); }
+:is(.dw-family, .dw-desktop-modal) :is(.dw-glass-secondary, .dw-glass-quiet, .dw-glass-field, .dw-glass-inset) { background: var(--dw-surface); border-color: var(--dw-line); color: var(--dw-ink); }
+:is(.dw-family, .dw-desktop-modal) :is(.dw-glass-secondary, .dw-glass-quiet):hover:not(:disabled) { background: var(--dw-action-soft); color: var(--dw-ink); }
+.dw-desktop-modal.dw-glass-dialog { background: var(--dw-surface); border-color: var(--dw-line); box-shadow: 0 16px 48px rgb(0 0 0 / 18%); backdrop-filter: none; }
+.dw-desktop-modal :is(.dw-glass-dialog-header, .dw-glass-dialog-footer) { background: var(--dw-surface); border-color: var(--dw-line); }
+.dw-desktop-modal .dw-glass-error { background: var(--dw-action-soft); border-color: var(--dw-line); box-shadow: none; }
+.dw-app-header { padding-inline: 24px; }
+.dw-app-header-label { letter-spacing: .01em; }
+.dw-chat-compact header + div > div:first-child { margin-block: 32px; }
+
+/* Compact product chrome: clear hierarchy while retaining the workspace islands. */
+.dw-workspace.dw-desktop { grid-template-columns: 200px minmax(0, 1fr); gap: 8px; padding: 8px; }
+.dw-workspace.dw-desktop.dw-rail-collapsed { grid-template-columns: 68px minmax(0, 1fr); }
+.dw-desktop .dw-rail { padding: 18px 10px 10px; }
+.dw-family .dw-brand { margin: 0 8px 32px; gap: 10px; }
+.dw-family .dw-brand-mark { width: 34px; height: 34px; border-radius: 9px; }
+.dw-family .dw-brand strong { font-size: 14px; }
+.dw-family .dw-brand small { margin-top: 3px; font-size: 10px; }
+.dw-family .dw-rail-nav ul { gap: 3px; }
+.dw-family .dw-rail-nav a { min-height: 38px; padding-inline: 10px; border-radius: 9px; font-size: 13px; }
+.dw-family .dw-rail-nav a[aria-current="page"] { font-weight: 600; }
+.dw-family .dw-rail-footer { padding-top: 10px; }
+.dw-app-header { min-height: 56px; padding: 8px 18px; border-radius: 14px; }
+.dw-app-header-label { display: flex; align-items: center; gap: 9px; font-size: 12px; color: var(--dw-muted); }
+.dw-app-header-label span { opacity: .55; }
+.dw-workspace-columns { gap: 8px; }
+.dw-agent-panel { border-radius: 16px; }
+.dw-chat-compact { padding: 18px; }
+.dw-chat-compact header { padding-bottom: 14px; }
+.dw-chat-compact header h1 { font-size: 16px; font-weight: 600; }
+.dw-chat-compact > div:nth-child(2) { padding-block: 16px; }
+.dw-chat-compact header + div > div:first-child { margin-block: 24px; }
+.dw-chat-compact header + div > div:first-child h2 { font-size: 18px; }
+.dw-chat-compact header + div > div:first-child p { font-size: 13px; line-height: 1.7; }
+.dw-page { padding: 24px 28px 32px; }
+.dw-page.dw-page-home { padding: 18px 24px 0; }
+.dw-family .dw-page-header h1 { font-size: clamp(26px, 2.4vw, 32px); font-weight: 600; letter-spacing: -.035em; }
+.dw-family :is(.dw-island-header h2, .dw-inbox-heading, .dw-week-panel h2) { font-size: 15px; font-weight: 600; }
+.dw-family .dw-week-date { border-radius: 10px; }
+.dw-desktop :is(.dw-glass-panel, .dw-glass-surface) { border-radius: 14px; }
+.dw-family .dw-home-grid .dw-day-panel, .dw-family .dw-home-grid > aside > [data-slot="card"] { border-radius: 14px; }
+.dw-family .dw-island-header { padding: 16px 18px 12px; }
+.dw-family .dw-day-band { margin-inline: 18px; }
+.dw-family .dw-agenda-empty { padding: 16px 18px; }
+.dw-family .dw-inbox-link { color: var(--dw-muted); }
+.dw-family .dw-inbox-link:hover { color: var(--dw-ink); }
+@media (max-width: 760px) {
+  .dw-workspace.dw-desktop { display: block; padding: 0; }
+  .dw-app-header { min-height: 52px; padding-inline: 14px; }
+  .dw-page, .dw-page.dw-page-home { padding: 16px 12px 20px; }
+  .dw-family .dw-island-header { padding: 16px 16px 12px; }
+  .dw-family .dw-day-band { margin-inline: 16px; }
+}

@@ -138,3 +138,15 @@
     transition: none;
   }
 }
+
+/* Solid neutral surfaces keep dialogs, fields and notifications legible in both themes. */
+:root {
+  --dw-glass-edge: var(--border);
+  --dw-glass-shadow: none;
+  --dw-glass-control-shadow: none;
+  --dw-glass-backdrop: none;
+}
+:is(.dw-glass-surface, .dw-glass-panel) { background: var(--background); border-color: var(--border); box-shadow: none; backdrop-filter: none; }
+:is(.dw-glass-field, .dw-glass-secondary, .dw-glass-quiet) { background: var(--background); border-color: var(--border); color: var(--foreground); box-shadow: none; }
+.dw-glass-primary { background: var(--foreground); border-color: var(--foreground); color: var(--background); box-shadow: none; }
+.dw-glass-ghost { color: var(--muted-foreground); }
