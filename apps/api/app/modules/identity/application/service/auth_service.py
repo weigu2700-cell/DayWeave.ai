@@ -19,12 +19,12 @@ from app.core.security import (
     hash_session_token,
     verify_password_async,
 )
-from app.modules.identity.infrastructure.user import User
-from app.modules.identity.infrastructure.user_session import UserSession
+from app.modules.identity.model.user import User
+from app.modules.identity.model.user_session import UserSession
 from app.modules.identity.infrastructure.user_repository import UserRepository
 from app.modules.identity.infrastructure.user_session_repository import UserSessionRepository
-from app.modules.identity.application.auth_schemas import LoginRequest, LoginResponse
-from app.modules.identity.application.user_schemas import RegisterRequest, UserResponse
+from app.modules.identity.schema.auth_schemas import LoginRequest, LoginResponse
+from app.modules.identity.schema.user_schemas import RegisterRequest, UserResponse
 from app.modules.identity.application.auth_protocol import AuthOperations, LoginRateLimiter
 
 logger = logging.getLogger(__name__)

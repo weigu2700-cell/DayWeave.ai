@@ -3,7 +3,7 @@ from uuid import uuid4
 
 import pytest
 from asyncpg.exceptions import UniqueViolationError
-from sqlalchemy import delete, func, select, text
+from sqlalchemy import delete, func, select
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import (
@@ -17,7 +17,7 @@ from app.core.config import settings
 from app.core.exceptions import EmailAlreadyExistsError
 from app.infrastructure.rate_limit.fixed_window import FixedWindowRateLimiter
 from app.infrastructure.database.models import User
-from app.modules.identity.application.user_schemas import RegisterRequest
+from app.modules.identity.schema.user_schemas import RegisterRequest
 
 PASSWORD = "concurrent-password"
 

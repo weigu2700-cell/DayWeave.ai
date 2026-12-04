@@ -1,13 +1,12 @@
 import pytest
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.bootstrap.composition import build_auth_service
 from app.core.exceptions import EmailAlreadyExistsError
 from app.infrastructure.rate_limit.fixed_window import FixedWindowRateLimiter
 from app.core.security import verify_password
 from app.infrastructure.database.models import User
-from app.modules.identity.application.user_schemas import RegisterRequest
+from app.modules.identity.schema.user_schemas import RegisterRequest
 
 
 def make_limiter() -> FixedWindowRateLimiter:

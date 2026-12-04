@@ -15,7 +15,7 @@ from app.modules.planning.infrastructure.task_time_block_repository import TaskT
 from app.modules.identity.infrastructure.user_repository import UserRepository
 from app.modules.identity.infrastructure.user_session_repository import UserSessionRepository
 from app.modules.planning.application.agenda_service import AgendaService
-from app.modules.identity.application.auth_service import AuthService
+from app.modules.identity.application.service.auth_service import AuthService
 from app.modules.planning.application.planning_service import PlanningService
 from app.modules.identity.application.auth_protocol import LoginRateLimiter
 from app.modules.tasks.application.task_protocol import TaskReader

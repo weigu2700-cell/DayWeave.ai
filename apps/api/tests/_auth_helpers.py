@@ -4,8 +4,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.bootstrap.composition import build_auth_service
 from app.infrastructure.rate_limit.fixed_window import FixedWindowRateLimiter
-from app.modules.identity.application.auth_schemas import LoginRequest
-from app.modules.identity.application.user_schemas import RegisterRequest
+from app.modules.identity.schema.auth_schemas import LoginRequest
+from app.modules.identity.schema.user_schemas import RegisterRequest
 
 API_TEST_PASSWORD = "api-test-password-2026"
 

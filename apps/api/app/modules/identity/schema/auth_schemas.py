@@ -1,7 +1,7 @@
 from typing import Literal
 
 from pydantic import BaseModel, EmailStr, SecretStr, AwareDatetime
-from app.modules.identity.application.user_schemas import UserResponse
+from app.modules.identity.schema.user_schemas import UserResponse
 
 class LoginRequest(BaseModel):
     email: EmailStr

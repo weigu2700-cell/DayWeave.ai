@@ -11,8 +11,8 @@ from app.api.dependencies import get_current_user_id
 from app.infrastructure.rate_limit.fixed_window import FixedWindowRateLimiter
 from app.core.security import hash_session_token
 from app.infrastructure.database.models import User, UserSession
-from app.modules.identity.application.auth_schemas import LoginRequest
-from app.modules.identity.application.user_schemas import RegisterRequest
+from app.modules.identity.schema.auth_schemas import LoginRequest
+from app.modules.identity.schema.user_schemas import RegisterRequest
 
 PASSWORD = "deps-test-password"
 
@@ -183,8 +183,6 @@ async def test_token_with_bearer_substring_is_accepted(session_factory):
 
 @pytest.mark.asyncio
 async def test_protected_endpoint_requires_bearer(api_client_ctx):
-    from app.main import app
-
     client, _, _ = api_client_ctx
     client.headers.pop("Authorization", None)
 

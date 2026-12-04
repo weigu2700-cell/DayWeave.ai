@@ -8,8 +8,8 @@ from app.core.exceptions import (
     InvalidCredentialsError,
     RateLimitExceededError,
 )
-from app.modules.identity.application.auth_schemas import LoginRequest, LoginResponse
-from app.modules.identity.application.user_schemas import RegisterRequest, UserResponse
+from app.modules.identity.schema.auth_schemas import LoginRequest, LoginResponse
+from app.modules.identity.schema.user_schemas import RegisterRequest, UserResponse
 
 router = APIRouter(
     prefix="/auth",

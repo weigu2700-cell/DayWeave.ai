@@ -4,7 +4,7 @@ from uuid import UUID
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.identity.infrastructure.user_session import UserSession
+from app.modules.identity.model.user_session import UserSession
 
 
 

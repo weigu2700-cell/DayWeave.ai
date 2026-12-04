@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-import app.modules.identity.application.auth_service as auth_service_module
+import app.modules.identity.application.service.auth_service as auth_service_module
 from app.bootstrap.composition import build_auth_service
 from app.core.config import settings
 from app.core.exceptions import (
@@ -26,8 +26,8 @@ from app.core.security import (
     hash_session_token,
 )
 from app.infrastructure.database.models import User, UserSession
-from app.modules.identity.application.auth_schemas import LoginRequest
-from app.modules.identity.application.user_schemas import RegisterRequest
+from app.modules.identity.schema.auth_schemas import LoginRequest
+from app.modules.identity.schema.user_schemas import RegisterRequest
 
 PASSWORD = "correct-password"
 
