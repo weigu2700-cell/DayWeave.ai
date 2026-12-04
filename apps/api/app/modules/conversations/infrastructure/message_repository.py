@@ -6,15 +6,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.conversations.model.message import Message
 
+
 class MessageRepository:
 
-    def __init__(self,session: AsyncSession) -> None:
+    def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
     def add(self, message: Message) -> Message:
         self.session.add(message)
         return message
-
 
     async def list_by_conversation_id(self, conversation_id: UUID) -> list[Message]:
         operation = (
@@ -43,12 +43,10 @@ class MessageRepository:
 
         return bool(is_pending)
 
-
     async def get_max_sequence(
             self,
             conversation_id: UUID,
     ) -> int:
-
         operation = (
             select(func.max(Message.sequence))
             .where(Message.conversation_id == conversation_id)
@@ -61,10 +59,8 @@ class MessageRepository:
 
         return max_sequence
 
-
     async def next_sequence(self, conversation_id: UUID) -> int:
         return await self.get_max_sequence(conversation_id) + 1
-
 
     async def finish_pending_message(
             self,
@@ -101,3 +97,24 @@ class MessageRepository:
 
         return await self.session.scalar(operation)
 
+    async def list_recent_messages(
+            self,
+            *,
+            conversation_id: UUID,
+            before_sequence: int,
+            limit: int,
+    ) -> list[Message]:
+        operation = (
+            select(Message)
+            .where(
+                Message.conversation_id == conversation_id,
+                Message.sequence < before_sequence,
+            )
+            .order_by(Message.sequence.desc())
+            .limit(limit)
+        )
+
+        result = await self.session.execute(operation)
+        messages = list(result.scalars())
+        messages.reverse()
+        return messages

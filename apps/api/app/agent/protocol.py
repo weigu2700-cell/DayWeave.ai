@@ -20,6 +20,7 @@ class LLMRequest(BaseModel):
     tool_choice: Literal["auto", "none"] = "auto"
 
     parallel_tool_calls: bool = False
+    conversation_history: list[LLMMessage] = Field(default_factory=list)
 
 class TokenUsage(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -115,3 +116,9 @@ AgentEvent = Annotated[
     ToolStartEvent | RunCompletedEvent,
     Field(discriminator="kind"),
 ]
+
+class LLMMessage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    role: Literal["user", "assistant"] = "user"
+    content: str = Field(min_length=1)

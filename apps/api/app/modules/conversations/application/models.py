@@ -12,6 +12,7 @@ class BeginRunResult:
     run_id: UUID = field(default_factory=uuid4)
     user_message_id: UUID = field(default_factory=uuid4)
     assistant_message_id: UUID = field(default_factory=uuid4)
+    user_message_sequence: int = field(default_factory=int)
 
 
 @dataclass
