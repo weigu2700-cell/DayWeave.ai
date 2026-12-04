@@ -1,6 +1,15 @@
 """从 test_runtime.py 拆分的测试：共享夹具见 _test_runtime_harness.py。"""
 
 from tests.agent._test_runtime_harness import *  # noqa: F401,F403
+from app.agent.protocol import LLMMessage
+
+
+def test_llm_message_requires_explicit_role():
+    with pytest.raises(ValidationError):
+        LLMMessage(content="缺少角色")
+
+    assert LLMMessage(role="assistant", content="回答").role == "assistant"
+    assert LLMMessage(role="user", content="提问").role == "user"
 
 
 def test_agent_run_stats_definition_and_constraints():

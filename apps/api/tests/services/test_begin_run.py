@@ -543,6 +543,7 @@ async def test_begin_run_links_both_messages_to_same_run_id(session_factory):
     assert all(message.run_id == result.run_id for message in messages)
     assert result.user_message_id == messages[0].id
     assert result.assistant_message_id == messages[1].id
+    assert result.user_message_sequence == messages[0].sequence
 
 
 # ---------------------------------------------------------------------------

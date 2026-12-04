@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
@@ -82,7 +82,7 @@ class Message(Base):
         nullable=True,
     )
 
-    role: Mapped[str] = mapped_column(
+    role: Mapped[Literal["user","assistant"]] = mapped_column(
         String(20),
         nullable=False,
     )

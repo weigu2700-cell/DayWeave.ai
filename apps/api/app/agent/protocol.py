@@ -120,5 +120,5 @@ AgentEvent = Annotated[
 class LLMMessage(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    role: Literal["user", "assistant"] = "user"
+    role: Literal["user", "assistant"]
     content: str = Field(min_length=1)

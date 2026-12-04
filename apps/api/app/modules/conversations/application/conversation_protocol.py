@@ -1,3 +1,4 @@
+from app.modules.conversations.application.models import BeginRunResult, FinishRunRequest
 from typing import Protocol
 from uuid import UUID
 
@@ -44,4 +45,21 @@ class ConversationProtocol(Protocol):
             user_id: UUID,
             request: MessageCreate,
     ) -> Message:
+        ...
+
+    async def begin_run(
+            self,
+            *,
+            conversation_id: UUID,
+            user_id: UUID,
+            content: str
+    ) -> BeginRunResult:
+        ...
+
+    async def finish_run(
+            self,
+            *,
+            execution: BeginRunResult,
+            request: FinishRunRequest,
+    ) -> None:
         ...

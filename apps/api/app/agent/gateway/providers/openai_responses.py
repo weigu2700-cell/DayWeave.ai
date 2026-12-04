@@ -1,3 +1,4 @@
+from app.modules.assistant.application.context_builder import build_conversation_history
 from openai import (
     APIError,
     APIConnectionError,
@@ -39,7 +40,7 @@ from app.agent.protocol import (
     LLMReplayItem,
     LLMContextItem,
     LLMOutputItem,
-    TokenUsage,
+    TokenUsage, LLMMessage,
 )
 
 class OpenAICompatibleGateway(LLMGateway):
@@ -263,15 +264,23 @@ class OpenAICompatibleGateway(LLMGateway):
             request: LLMRequest,
     ) -> str | ResponseInputParam:
 
-        if not request.history and not request.tools:
+
+
+        if not request.history and not request.tools and not request.conversation_history:
             return request.input_text
 
         inputs: ResponseInputParam = [
+            OpenAICompatibleGateway.map_conversation_message(llm_message_history)
+            for llm_message_history in request.conversation_history
+        ]
+
+        inputs.append(
             {
                 "role": "user",
                 "content": request.input_text,
             }
-        ]
+        )
+
 
         inputs.extend(
             OpenAICompatibleGateway.map_history(request.history)
@@ -302,3 +311,12 @@ class OpenAICompatibleGateway(LLMGateway):
                 response.output
             ),
         )
+
+    @staticmethod
+    def map_conversation_message(
+            message: LLMMessage,
+    ) -> ResponseInputItemParam:
+        return {
+            "role": message.role,
+            "content": message.content
+        }

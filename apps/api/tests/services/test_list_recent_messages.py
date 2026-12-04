@@ -1,4 +1,4 @@
-"""MessageRepository.list_recent_messages 取最近 N 条并保持正序。"""
+"""MessageRepository.list_recent_messages 取游标之前最近 N 条并保持正序。"""
 
 from uuid import uuid4
 
@@ -58,7 +58,7 @@ async def test_list_recent_messages_returns_latest_n_in_ascending_order(
         repository = MessageRepository(session)
         messages = await repository.list_recent_messages(
             conversation_id=conversation_id,
-            before_sequence=1,
+            before_sequence=11,
             limit=6,
         )
 
@@ -80,4 +80,21 @@ async def test_list_recent_messages_honors_before_sequence(session_factory):
             limit=3,
         )
 
-    assert [message.sequence for message in messages] == [8, 9, 10]
+    assert [message.sequence for message in messages] == [2, 3, 4]
+
+
+@pytest.mark.asyncio
+async def test_list_recent_messages_returns_empty_before_first_sequence(
+    session_factory,
+):
+    conversation_id = await prepare_messages(session_factory, 10)
+
+    async with session_factory() as session:
+        repository = MessageRepository(session)
+        messages = await repository.list_recent_messages(
+            conversation_id=conversation_id,
+            before_sequence=1,
+            limit=6,
+        )
+
+    assert messages == []

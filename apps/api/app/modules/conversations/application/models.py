@@ -1,18 +1,18 @@
 
 from typing_extensions import Literal
 from dataclasses import dataclass, field
-from uuid import UUID, uuid4
+from uuid import UUID
 
 
 @dataclass
 class BeginRunResult:
 
-    conversation_id: UUID = field(default_factory=uuid4)
-    user_id: UUID = field(default_factory=uuid4)
-    run_id: UUID = field(default_factory=uuid4)
-    user_message_id: UUID = field(default_factory=uuid4)
-    assistant_message_id: UUID = field(default_factory=uuid4)
-    user_message_sequence: int = field(default_factory=int)
+    conversation_id: UUID
+    user_id: UUID
+    run_id: UUID
+    user_message_id: UUID
+    assistant_message_id: UUID
+    user_message_sequence: int
 
 
 @dataclass

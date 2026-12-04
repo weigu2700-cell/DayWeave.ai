@@ -160,6 +160,7 @@ class ConversationService(ConversationProtocol):
                 run_id=run_id,
                 user_message_id=user_message.id,
                 assistant_message_id=assistant_message.id,
+                user_message_sequence=user_message.sequence,
             )
 
     async def finish_run(
