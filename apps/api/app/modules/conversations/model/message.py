@@ -23,7 +23,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.infrastructure.database.base import Base
 
 if TYPE_CHECKING:
-    from app.modules.conversations.infrastructure.conversation import Conversation
+    from app.modules.conversations.model.conversation import Conversation
 
 
 class Message(Base):
@@ -34,7 +34,10 @@ class Message(Base):
             "role IN ('user', 'assistant')",
             name="ck_message_role",
         ),
-        Index("ix_message_conversation_created", "conversation_id", "created_at"),
+        Index(
+            "ix_message_conversation_created",
+            "conversation_id", "created_at"
+        ),
         UniqueConstraint(
             "conversation_id", "sequence",
             name="uq_message_conversation_sequence"

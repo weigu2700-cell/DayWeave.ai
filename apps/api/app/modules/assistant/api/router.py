@@ -2,8 +2,8 @@ from fastapi import APIRouter, HTTPException, status
 
 from app.api.dependencies import AssistantUseCaseFactoryDep, CurrentUserId, GatewayDep
 from app.core.config import settings
-from app.modules.assistant.application.run_service import run_assistant
-from app.modules.assistant.application.schemas import AgentRunRequest, AgentRunResponse
+from app.modules.assistant.application.service.run_service import run_assistant
+from app.modules.assistant.schema.schemas import AgentRunRequest, AgentRunResponse
 
 router = APIRouter(prefix="/agent", tags=["agent"])
 

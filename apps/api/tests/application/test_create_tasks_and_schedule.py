@@ -4,19 +4,19 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import func, select
 
-from app.modules.planning.application.create_tasks_and_schedule import (
+from app.modules.planning.application.service.create_tasks_and_schedule import (
     CreateTasksAndSchedule,
 )
-from app.modules.planning.application.create_tasks_models import (
+from app.modules.planning.schema.create_tasks_models import (
     CreateTaskCommand,
     CreateTasksAndScheduleRequest,
 )
 from app.bootstrap.composition import build_scheduling_service, build_task_service
 from app.infrastructure.database.models import Task, TaskTimeBlock, User
 from app.modules.planning.domain.engine.models import SchedulingPolicy, TimeRange
-from app.modules.tasks.application.task_schemas import TaskCreate
-from app.modules.planning.application import scheduling_service
-from app.modules.planning.application.scheduling_protocol import AutoSchedulingRequest
+from app.modules.tasks.schema.task_schemas import TaskCreate
+from app.modules.planning.application.service import scheduling_service
+from app.modules.planning.schema.scheduling_models import AutoSchedulingRequest
 
 
 def dt(hour: int, minute: int = 0) -> datetime:

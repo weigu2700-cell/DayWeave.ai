@@ -1,10 +1,10 @@
 from typing import Protocol
 from uuid import UUID
 
-from app.modules.planning.infrastructure.calendar_event import CalendarEvent
-from app.modules.tasks.infrastructure.task import Task
-from app.modules.planning.infrastructure.task_time_block import TaskTimeBlock
-from app.modules.planning.application.planning_schemas import (
+from app.modules.planning.model.calendar_event import CalendarEvent
+from app.modules.tasks.model.task import Task
+from app.modules.planning.model.task_time_block import TaskTimeBlock
+from app.modules.planning.schema.planning_schemas import (
     CalendarEventCreate, CalendarEventReplanRequest, CalendarEventReplanResponse,
     CalendarEventUpdate, TimeRange,
 )

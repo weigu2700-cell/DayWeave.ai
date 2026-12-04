@@ -1,7 +1,7 @@
 import logging
 from uuid import UUID
 
-from app.modules.planning.application.create_tasks_models import (
+from app.modules.planning.schema.create_tasks_models import (
     CreateTaskCommand,
     CreateTasksAndScheduleRequest,
     CreateTasksAndScheduleResult,

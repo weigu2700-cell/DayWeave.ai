@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.bootstrap.composition import build_task_service
 from app.core.exceptions import ScheduleConflictError
 from app.infrastructure.database.models import Task, TaskTimeBlock, User
-from app.modules.tasks.application.task_schemas import TaskConstraintsUpdateRequest
+from app.modules.tasks.schema.task_schemas import TaskConstraintsUpdateRequest
 
 # 全部时间块放在明天，确保不会被“已有历史排程”规则拦截
 ANCHOR = (

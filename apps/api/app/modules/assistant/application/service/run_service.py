@@ -8,9 +8,9 @@ from app.agent.protocol import LLMRequest
 from app.agent.runtime.runtime import AgentRuntime
 from app.agent.tools.executor import ToolExecutor
 from app.agent.tools.registry import ToolRegistry
-from app.modules.assistant.application.schemas import AgentRunRequest, AgentRunResponse
+from app.modules.assistant.schema.schemas import AgentRunRequest, AgentRunResponse
 from app.modules.assistant.prompts.system import build_agent_instructions
-from app.modules.planning.application.create_tasks_and_schedule import CreateTasksAndSchedule
+from app.modules.planning.application.service.create_tasks_and_schedule import CreateTasksAndSchedule
 from app.modules.assistant.tools.create_tasks import CreateTasksExecution, build_create_tasks_tool, serialize_result
 
 _MAX_ROUNDS = 3

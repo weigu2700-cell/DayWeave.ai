@@ -18,11 +18,11 @@ from app.modules.planning.domain.engine.models import (
     TimeRange,
 )
 from app.modules.planning.domain.engine.planner import plan_schedule
-from app.modules.planning.application.scheduling_protocol import (
+from app.modules.planning.schema.scheduling_models import (
     AutoSchedulingRequest,
     AutoSchedulingResult,
-    SchedulingOperations,
 )
+from app.modules.planning.application.scheduling_protocol import SchedulingOperations
 
 from app.modules.planning.application.scheduling_snapshot import existing_block, scheduling_task
 

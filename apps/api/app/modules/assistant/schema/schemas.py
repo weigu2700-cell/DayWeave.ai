@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.agent.runtime.models import AgentRunStatus, AgentStopReason
-from app.modules.planning.application.task_scheduling_schemas import TaskPlanningWindow
+from app.modules.planning.schema.task_scheduling_schemas import TaskPlanningWindow
 
 
 class AgentRunRequest(BaseModel):

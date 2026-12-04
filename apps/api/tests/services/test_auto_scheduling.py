@@ -17,8 +17,8 @@ from app.core.exceptions import TaskNotFoundError
 from app.infrastructure.database.models import CalendarEvent, Task, TaskTimeBlock, User
 from app.modules.planning.domain.engine.models import SchedulingPolicy, TimeRange
 from app.modules.planning.application.scheduling_protocol import SchedulingOperations
-from app.modules.planning.application import scheduling_service
-from app.modules.planning.application.scheduling_protocol import AutoSchedulingRequest
+from app.modules.planning.application.service import scheduling_service
+from app.modules.planning.schema.scheduling_models import AutoSchedulingRequest
 
 
 def dt(hour: int, minute: int = 0) -> datetime:

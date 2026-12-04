@@ -25,8 +25,8 @@ from app.agent.tools.spec import ToolSpec
 from app.bootstrap.composition import open_create_tasks_and_schedule
 from app.core.config import settings
 from app.infrastructure.database.session import SessionLocal
-from app.modules.planning.application.planning_schemas import TimeRange
-from app.modules.planning.application.task_scheduling_schemas import TaskPlanningWindow
+from app.modules.planning.schema.planning_schemas import TimeRange
+from app.modules.planning.schema.task_scheduling_schemas import TaskPlanningWindow
 
 
 class SmokeGateway(OpenAICompatibleGateway):

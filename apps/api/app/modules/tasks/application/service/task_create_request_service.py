@@ -4,7 +4,7 @@ from app.core.exceptions import TaskCreateIdempotencyConflictError
 from app.core.idempotency import build_request_hash
 from app.infrastructure.database.models import Task
 from app.modules.tasks.infrastructure.task_create_request_repository import TaskCreateRequestRepository
-from app.modules.tasks.application.task_schemas import TaskCreate, TaskResponse
+from app.modules.tasks.schema.task_schemas import TaskCreate, TaskResponse
 from app.modules.tasks.application.task_create_request_protocol import TaskCreationRequests
 
 

@@ -5,9 +5,9 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.tasks.infrastructure.task import Task
-from app.modules.planning.infrastructure.task_time_block import TaskTimeBlock
-from app.modules.planning.infrastructure.calendar_event import CalendarEvent
+from app.modules.tasks.model.task import Task
+from app.modules.planning.model.task_time_block import TaskTimeBlock
+from app.modules.planning.model.calendar_event import CalendarEvent
 
 
 

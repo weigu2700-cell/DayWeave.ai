@@ -11,9 +11,9 @@ from app.bootstrap.composition import build_planning_service, build_scheduling_s
 from app.core.config import settings
 from app.core.exceptions import ScheduleConflictError
 from app.infrastructure.database.models import CalendarEvent, Task, TaskTimeBlock, User
-from app.modules.planning.application.planning_schemas import CalendarEventReplanRequest
+from app.modules.planning.schema.planning_schemas import CalendarEventReplanRequest
 from app.modules.planning.domain.engine.models import TimeRange
-from app.modules.planning.application.scheduling_protocol import AutoSchedulingRequest
+from app.modules.planning.schema.scheduling_models import AutoSchedulingRequest
 from tests.application.test_create_tasks_and_schedule import create_user
 
 pytestmark = pytest.mark.asyncio

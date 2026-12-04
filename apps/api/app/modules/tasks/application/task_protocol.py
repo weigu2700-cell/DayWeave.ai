@@ -1,8 +1,8 @@
 from typing import Protocol
 from uuid import UUID
 
-from app.modules.tasks.infrastructure.task import Task
-from app.modules.tasks.application.task_schemas import (
+from app.modules.tasks.model.task import Task
+from app.modules.tasks.schema.task_schemas import (
     TaskConstraintsUpdateRequest,
     TaskConstraintsUpdateResponse,
     TaskCreate,

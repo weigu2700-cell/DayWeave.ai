@@ -10,7 +10,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.infrastructure.database.base import Base
 
 if TYPE_CHECKING:
-    from app.modules.conversations.infrastructure.message import Message
+    from app.modules.conversations.model.message import Message
 
 
 class Conversation(Base):

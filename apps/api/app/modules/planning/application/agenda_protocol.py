@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
-from app.modules.planning.application.agenda_schemas import AgendaItemResponse
+from app.modules.planning.schema.agenda_schemas import AgendaItemResponse
 
 
 class AgendaQueries(Protocol):

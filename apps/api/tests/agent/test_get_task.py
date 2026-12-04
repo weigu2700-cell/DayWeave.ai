@@ -18,7 +18,7 @@ from app.modules.assistant.tools.get_task import build_get_task_tool
 from app.agent.tools.executor import ToolExecutor
 from app.agent.tools.registry import ToolRegistry
 from app.infrastructure.database.models import User
-from app.modules.tasks.application.task_schemas import TaskCreate
+from app.modules.tasks.schema.task_schemas import TaskCreate
 from tests.agent._execution_context import TEST_CONTEXT
 from tests.agent._test_runtime_integration_harness import FakeGateway, assert_stats
 

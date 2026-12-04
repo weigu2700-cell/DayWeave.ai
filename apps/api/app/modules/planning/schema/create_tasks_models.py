@@ -2,8 +2,8 @@ from dataclasses import dataclass
 from typing import Literal
 from uuid import UUID
 
-from app.modules.tasks.application.task_schemas import TaskCreate
-from app.modules.planning.application.scheduling_protocol import AutoSchedulingRequest, AutoSchedulingResult
+from app.modules.tasks.schema.task_schemas import TaskCreate
+from app.modules.planning.schema.scheduling_models import AutoSchedulingRequest, AutoSchedulingResult
 
 TaskCreationState = Literal["created", "failed", "unknown", "not_attempted"]
 SchedulingState = Literal["succeeded", "failed", "unknown", "not_attempted"]

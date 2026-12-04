@@ -4,9 +4,9 @@ from fastapi import APIRouter, HTTPException, Response
 
 from app.api.dependencies import CurrentUserId, PlanningDep
 from app.core.exceptions import TaskNotFoundError, ScheduleConflictError
-from app.modules.planning.application.planning_schemas import CalendarEventCreate, CalendarEventUpdate, CalendarEventResponse, TimeRange
-from app.modules.planning.application.planning_schemas import CalendarEventReplanRequest, CalendarEventReplanResponse
-from app.modules.planning.application.scheduling_schemas import TaskTimeBlockResponse
+from app.modules.planning.schema.planning_schemas import CalendarEventCreate, CalendarEventUpdate, CalendarEventResponse, TimeRange
+from app.modules.planning.schema.planning_schemas import CalendarEventReplanRequest, CalendarEventReplanResponse
+from app.modules.planning.schema.scheduling_schemas import TaskTimeBlockResponse
 
 router = APIRouter(tags=["Planning"])
 

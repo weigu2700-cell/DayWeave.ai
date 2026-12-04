@@ -8,7 +8,7 @@ from app.agent.context.execution_context import ExecutionContext
 from app.agent.tools.errors import ToolResourceNotFoundError
 from app.agent.tools.spec import ToolSpec
 from app.core.exceptions import TaskNotFoundError
-from app.modules.tasks.application.task_schemas import TaskResponse
+from app.modules.tasks.schema.task_schemas import TaskResponse
 from app.modules.tasks.application.task_protocol import TaskReader
 
 

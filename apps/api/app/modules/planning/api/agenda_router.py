@@ -4,7 +4,7 @@ from fastapi import APIRouter, Query, status
 
 from app.api.dependencies import AgendaDep, CurrentUserId
 
-from app.modules.planning.application.agenda_schemas import AgendaItemResponse, AgendaItemRequest
+from app.modules.planning.schema.agenda_schemas import AgendaItemResponse, AgendaItemRequest
 
 
 router = APIRouter(

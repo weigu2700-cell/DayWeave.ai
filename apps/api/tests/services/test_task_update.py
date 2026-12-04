@@ -15,7 +15,7 @@ from app.bootstrap.composition import build_task_service
 from app.core.config import settings
 from app.core.exceptions import ScheduleConflictError
 from app.infrastructure.database.models import Task, User
-from app.modules.tasks.application.task_schemas import TaskUpdateRequest
+from app.modules.tasks.schema.task_schemas import TaskUpdateRequest
 
 
 def now() -> datetime:

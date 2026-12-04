@@ -3,8 +3,8 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.modules.tasks.application.task_schemas import TaskCreate
-from app.modules.planning.application.create_tasks_models import (
+from app.modules.tasks.schema.task_schemas import TaskCreate
+from app.modules.planning.schema.create_tasks_models import (
     CreateTasksAndScheduleRequest,
     CreateTasksAndScheduleResult,
 )
@@ -16,19 +16,17 @@ from app.agent.context.execution_context import ExecutionContext
 from app.agent.tools.errors import ToolWriteAlreadyAttemptedError
 from app.agent.tools.spec import ToolSpec
 
-from app.modules.planning.application.create_tasks_and_schedule import (
+from app.modules.planning.application.service.create_tasks_and_schedule import (
     CreateTasksAndSchedule,
 )
-from app.modules.planning.application.create_tasks_models import CreateTaskCommand
+from app.modules.planning.schema.create_tasks_models import CreateTaskCommand
 from app.core.idempotency import build_request_hash
-from app.modules.planning.application.task_scheduling_schemas import (
+from app.modules.planning.schema.task_scheduling_schemas import (
     CreateTaskAndScheduleRequest,
     TaskPlanningWindow,
 )
 from app.modules.planning.domain.engine.models import TimeRange
-from app.modules.planning.application.scheduling_protocol import (
-    AutoSchedulingRequest,
-)
+from app.modules.planning.schema.scheduling_models import AutoSchedulingRequest
 
 
 class AgentTaskCreate(TaskCreate):

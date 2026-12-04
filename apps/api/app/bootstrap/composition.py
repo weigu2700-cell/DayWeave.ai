@@ -3,7 +3,7 @@ from contextlib import AbstractAsyncContextManager, asynccontextmanager
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.planning.application.create_tasks_and_schedule import (
+from app.modules.planning.application.service.create_tasks_and_schedule import (
     CreateTasksAndSchedule,
 )
 from app.modules.planning.infrastructure.agenda_repository import AgendaRepository
@@ -14,14 +14,14 @@ from app.modules.tasks.infrastructure.task_repository import TaskRepository
 from app.modules.planning.infrastructure.task_time_block_repository import TaskTimeBlockRepository
 from app.modules.identity.infrastructure.user_repository import UserRepository
 from app.modules.identity.infrastructure.user_session_repository import UserSessionRepository
-from app.modules.planning.application.agenda_service import AgendaService
+from app.modules.planning.application.service.agenda_service import AgendaService
 from app.modules.identity.application.service.auth_service import AuthService
-from app.modules.planning.application.planning_service import PlanningService
+from app.modules.planning.application.service.planning_service import PlanningService
 from app.modules.identity.application.auth_protocol import LoginRateLimiter
 from app.modules.tasks.application.task_protocol import TaskReader
-from app.modules.planning.application.scheduling_service import SchedulingService
-from app.modules.tasks.application.task_create_request_service import TaskCreateRequestService
-from app.modules.tasks.application.task_service import TaskService
+from app.modules.planning.application.service.scheduling_service import SchedulingService
+from app.modules.tasks.application.service.task_create_request_service import TaskCreateRequestService
+from app.modules.tasks.application.service.task_service import TaskService
 
 
 def build_auth_service(session: AsyncSession, rate_limiter: LoginRateLimiter) -> AuthService:

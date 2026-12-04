@@ -9,8 +9,8 @@ from app.core.exceptions import ScheduleConflictError
 from app.infrastructure.database.models import Task, TaskTimeBlock
 from app.main import app
 from app.modules.planning.infrastructure.task_time_block_repository import TaskTimeBlockRepository
-from app.modules.planning.application.scheduling_service import SchedulingService
-from app.modules.tasks.application.task_service import TaskService
+from app.modules.planning.application.service.scheduling_service import SchedulingService
+from app.modules.tasks.application.service.task_service import TaskService
 from tests._auth_helpers import create_user_with_token
 
 pytestmark = pytest.mark.asyncio

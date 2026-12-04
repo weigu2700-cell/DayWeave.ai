@@ -16,8 +16,8 @@ from app.core.exceptions import InvalidTaskTimeError, TaskCreateIdempotencyConfl
 from app.core.idempotency import build_request_hash
 from app.infrastructure.database.models import Task, TaskCreateRequest, User
 from app.modules.tasks.infrastructure.task_create_request_repository import TaskCreateRequestRepository
-from app.modules.tasks.application.task_schemas import TaskCreate
-from app.modules.tasks.application.task_create_request_service import TaskCreateRequestService
+from app.modules.tasks.schema.task_schemas import TaskCreate
+from app.modules.tasks.application.service.task_create_request_service import TaskCreateRequestService
 
 REQUEST_HASH = build_request_hash(TaskCreate(title="写周报", estimated_minutes=30))
 OTHER_HASH = build_request_hash(TaskCreate(title="写周报", estimated_minutes=45))

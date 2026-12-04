@@ -10,7 +10,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.gateway.protocol import LLMGateway
-from app.modules.planning.application.create_tasks_and_schedule import CreateTasksAndSchedule
+from app.modules.planning.application.service.create_tasks_and_schedule import CreateTasksAndSchedule
 from app.bootstrap.composition import (
     build_create_tasks_and_schedule,
     build_agenda_service,

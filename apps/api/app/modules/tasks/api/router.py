@@ -9,18 +9,18 @@ from fastapi import (
     status,
 )
 from app.api.dependencies import CreateTasksAndScheduleDep, CurrentUserId, SchedulingDep, TaskDep
-from app.modules.planning.application.create_tasks_models import CreateTaskCommand, CreateTasksAndScheduleRequest
+from app.modules.planning.schema.create_tasks_models import CreateTaskCommand, CreateTasksAndScheduleRequest
 from app.core.idempotency import build_request_hash
 from app.modules.planning.domain.engine.models import TimeRange as SchedulingRange
-from app.modules.planning.application.scheduling_protocol import AutoSchedulingRequest
+from app.modules.planning.schema.scheduling_models import AutoSchedulingRequest
 from app.core.exceptions import (
     InvalidTaskTimeError,
     ScheduleConflictError,
     TaskCreateIdempotencyConflictError,
     TaskNotFoundError,
 )
-from app.modules.planning.application.scheduling_schemas import ScheduleTaskRequest, TaskTimeBlockResponse
-from app.modules.tasks.application.task_schemas import (
+from app.modules.planning.schema.scheduling_schemas import ScheduleTaskRequest, TaskTimeBlockResponse
+from app.modules.tasks.schema.task_schemas import (
     TaskConstraintsUpdateRequest,
     TaskConstraintsUpdateResponse,
     TaskCreate,
@@ -30,7 +30,7 @@ from app.modules.tasks.application.task_schemas import (
     TaskResponse,
 )
 
-from app.modules.planning.application.task_scheduling_schemas import (
+from app.modules.planning.schema.task_scheduling_schemas import (
     CreateTaskAndScheduleRequest, CreateTaskAndScheduleResponse, TaskSchedulingResponse,
 )
 

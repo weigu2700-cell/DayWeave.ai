@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from app.modules.planning.application.task_scheduling_schemas import TaskPlanningWindow
+from app.modules.planning.schema.task_scheduling_schemas import TaskPlanningWindow
 
 
 def build_agent_instructions(

@@ -12,7 +12,7 @@ from app.infrastructure.database.models import Task
 from app.modules.tasks.infrastructure.task_repository import TaskRepository
 from app.modules.planning.infrastructure.task_time_block_repository import TaskTimeBlockRepository
 from app.modules.identity.infrastructure.user_repository import UserRepository
-from app.modules.tasks.application.task_schemas import (
+from app.modules.tasks.schema.task_schemas import (
     TaskConstraintsUpdateRequest,
     TaskConstraintsUpdateResponse,
     TaskCreate,

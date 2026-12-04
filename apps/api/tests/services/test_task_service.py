@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.bootstrap.composition import build_task_service
 from app.core.exceptions import InvalidTaskTimeError, TaskNotFoundError
 from app.infrastructure.database.models import Task, User
-from app.modules.tasks.application.task_schemas import TaskCreate
+from app.modules.tasks.schema.task_schemas import TaskCreate
 
 
 def dt(hour: int) -> datetime:

@@ -1,6 +1,6 @@
 from uuid import UUID
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
-from app.modules.tasks.application.task_schemas import TaskTitle
+from app.modules.tasks.schema.task_schemas import TaskTitle
 
 
 class TimeRange(BaseModel):

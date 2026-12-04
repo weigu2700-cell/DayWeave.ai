@@ -2,9 +2,9 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
-from app.modules.planning.application.create_tasks_models import SchedulingState
-from app.modules.planning.application.planning_schemas import TimeRange
-from app.modules.tasks.application.task_schemas import TaskCreate
+from app.modules.planning.schema.create_tasks_models import SchedulingState
+from app.modules.planning.schema.planning_schemas import TimeRange
+from app.modules.tasks.schema.task_schemas import TaskCreate
 from app.modules.planning.domain.engine.models import Coverage
 
 

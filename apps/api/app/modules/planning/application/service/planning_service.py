@@ -10,7 +10,7 @@ from app.modules.planning.infrastructure.occupancy_repository import OccupancyRe
 from app.modules.planning.infrastructure.task_time_block_repository import TaskTimeBlockRepository
 from app.modules.identity.infrastructure.user_repository import UserRepository
 from app.modules.planning.application.planning_protocol import PlanningOperations
-from app.modules.planning.application.planning_schemas import (
+from app.modules.planning.schema.planning_schemas import (
     CalendarEventCreate, CalendarEventReplanRequest, CalendarEventReplanResponse,
     CalendarEventResponse, CalendarEventUpdate, ReplannedTaskWorkload, TimeRange,
 )

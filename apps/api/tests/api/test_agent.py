@@ -12,14 +12,14 @@ from app.agent.gateway.errors import LLMErrorCode, LLMGatewayError
 from app.agent.protocol import LLMFunctionCall, LLMResponse
 from app.api.dependencies import get_current_user_id, get_llm_gateway
 from app.api import dependencies as agent_api
-from app.modules.planning.application.create_tasks_models import (
+from app.modules.planning.schema.create_tasks_models import (
     CreateTaskCommand,
     CreateTasksAndScheduleResult,
     TaskCreationOutcome,
 )
 from app.core.config import settings
 from app.main import app
-from app.modules.tasks.application.task_schemas import TaskCreate
+from app.modules.tasks.schema.task_schemas import TaskCreate
 
 USER_ID = UUID("6d2c96c1-4c47-4c65-9ebe-f8ce93b6aa60")
 URL = "/api/v1/agent/run"

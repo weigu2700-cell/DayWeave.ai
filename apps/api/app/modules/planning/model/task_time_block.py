@@ -15,7 +15,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 if TYPE_CHECKING:
-    from app.modules.tasks.infrastructure.task import Task
+    from app.modules.tasks.model.task import Task
 from app.infrastructure.database.base import Base
 
 

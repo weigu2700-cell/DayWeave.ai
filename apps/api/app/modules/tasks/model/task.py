@@ -14,7 +14,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.infrastructure.database.base import Base
-from app.modules.planning.infrastructure.task_time_block import TaskTimeBlock
+from app.modules.planning.model.task_time_block import TaskTimeBlock
 
 
 class Task(Base):

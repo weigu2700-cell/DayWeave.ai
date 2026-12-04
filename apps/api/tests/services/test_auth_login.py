@@ -378,7 +378,7 @@ async def test_unknown_hash_logs_redacted_runs_dummy_and_rejects(
     monkeypatch.setattr(auth_service_module, "verify_password_async", spy)
 
     with caplog.at_level(
-        logging.WARNING, logger="app.modules.identity.application.auth_service"
+        logging.WARNING, logger="app.modules.identity.application.service.auth_service"
     ):
         async with session_factory() as session:
             with pytest.raises(InvalidCredentialsError):
@@ -443,7 +443,7 @@ async def test_unexpected_verification_error_propagates(
     monkeypatch.setattr(auth_service_module, "verify_password_async", boom)
 
     with caplog.at_level(
-        logging.WARNING, logger="app.modules.identity.application.auth_service"
+        logging.WARNING, logger="app.modules.identity.application.service.auth_service"
     ):
         async with session_factory() as session:
             with pytest.raises(RuntimeError, match="verification backend"):

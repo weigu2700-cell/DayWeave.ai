@@ -4,8 +4,8 @@ from uuid import UUID
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.tasks.infrastructure.task import Task
-from app.modules.planning.infrastructure.task_time_block import TaskTimeBlock
+from app.modules.tasks.model.task import Task
+from app.modules.planning.model.task_time_block import TaskTimeBlock
 
 
 

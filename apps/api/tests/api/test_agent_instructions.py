@@ -3,8 +3,8 @@
 from datetime import datetime, timedelta, timezone
 
 from app.modules.assistant.prompts.system import build_agent_instructions
-from app.modules.planning.application.planning_schemas import TimeRange
-from app.modules.planning.application.task_scheduling_schemas import TaskPlanningWindow
+from app.modules.planning.schema.planning_schemas import TimeRange
+from app.modules.planning.schema.task_scheduling_schemas import TaskPlanningWindow
 
 TZ = timezone(timedelta(hours=8))
 NOW = datetime(2026, 12, 3, 14, 30, tzinfo=TZ)
