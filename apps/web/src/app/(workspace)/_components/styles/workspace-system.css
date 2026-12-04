@@ -1,0 +1,103 @@
+/* White surfaces on a quiet canvas, with consistent island and control radii. */
+:is(.dw-workspace.dw-family, .dw-desktop-modal.dw-glass-dialog) {
+  --background: #fff;
+  --foreground: #172328;
+  --card: #fff;
+  --card-foreground: #172328;
+  --popover: #fff;
+  --popover-foreground: #172328;
+  --primary: #225662;
+  --primary-foreground: #fff;
+  --secondary: #eef3f4;
+  --secondary-foreground: #183a42;
+  --muted: #f2f5f5;
+  --muted-foreground: #465a60;
+  --accent: #e3eef0;
+  --accent-foreground: #173f49;
+  --border: #bfcdd0;
+  --input: #819499;
+  --ring: #225662;
+  --event-fill: #f9e8ce;
+  --event-ink: #70420c;
+  --task-fill: #dfeafb;
+  --task-ink: #244677;
+  --attention-fill: #faeccb;
+  --attention-ink: #704b0b;
+  --dw-primary: var(--primary);
+  --dw-ink: var(--foreground);
+  --dw-muted: var(--muted-foreground);
+  --dw-base: #f1f4f4;
+  --dw-surface: var(--background);
+  --dw-line: var(--border);
+  --dw-focus: var(--ring);
+  --dw-selected: var(--accent);
+  --dw-action-soft: var(--muted);
+  --dw-event-fill: var(--event-fill);
+  --dw-event-ink: var(--event-ink);
+  --dw-task-fill: var(--task-fill);
+  --dw-task-ink: var(--task-ink);
+  --dw-radius: 14px;
+  --dw-control-radius: 8px;
+  color-scheme: light;
+}
+
+.dark :is(.dw-workspace.dw-family, .dw-desktop-modal.dw-glass-dialog) {
+  --background: #181e20;
+  --foreground: #edf3f3;
+  --card: #181e20;
+  --card-foreground: #edf3f3;
+  --popover: #222b2e;
+  --popover-foreground: #edf3f3;
+  --primary: #a5d5dc;
+  --primary-foreground: #102b30;
+  --secondary: #2c3a3d;
+  --secondary-foreground: #edf3f3;
+  --muted: #263134;
+  --muted-foreground: #c0cecf;
+  --accent: #34494d;
+  --accent-foreground: #f1f7f7;
+  --border: #52666a;
+  --input: #819599;
+  --ring: #a5d5dc;
+  --event-fill: #493624;
+  --event-ink: #ffddb1;
+  --task-fill: #263c5a;
+  --task-ink: #d1e1ff;
+  --attention-fill: #493b22;
+  --attention-ink: #f9d89b;
+  --dw-base: #101618;
+  color-scheme: dark;
+}
+
+.dw-workspace.dw-desktop { gap: 10px; padding: 10px; }
+.dw-workspace .dw-rail { border: 1px solid var(--dw-line); border-radius: var(--dw-radius); }
+.dw-workspace .dw-workspace-body, .dw-workspace .dw-workspace-columns { gap: 10px; }
+.dw-workspace .dw-app-header { border: 1px solid var(--dw-line); border-radius: var(--dw-radius); }
+.dw-workspace .dw-agent-panel { border: 1px solid var(--dw-line); border-radius: var(--dw-radius); }
+.dw-workspace.dw-desktop :is(.dw-glass-panel, .dw-glass-surface),
+.dw-workspace .dw-demo-card,
+.dw-workspace .dw-demo-summary > div { border-radius: var(--dw-radius); box-shadow: none; }
+.dw-workspace .dw-rail-nav a { color: var(--dw-ink); border-radius: 8px; }
+.dw-workspace .dw-rail-nav a[aria-current="page"] { color: var(--accent-foreground); background: var(--dw-selected); }
+.dw-workspace :is(.dw-page-header p, .dw-page-header .dw-date-label, .dw-island-header p, .dw-inbox-count, .dw-inbox-link, .dw-band-caption, .dw-band-ticks, .dw-week-count, .dw-entry-time span, .dw-list-heading) { color: var(--dw-muted); }
+.dw-workspace :is(input, select, textarea) { border-color: var(--input); }
+.dw-workspace :is(input, textarea)::placeholder { color: var(--dw-muted); opacity: 1; }
+.dw-workspace .dw-hour-column { border-color: var(--dw-line); background-image: repeating-linear-gradient(to bottom, var(--dw-line) 0 1px, transparent 1px var(--hour-height)); }
+.dw-workspace .dw-hour-column[data-selected="true"] { background-color: var(--dw-selected); }
+.dw-workspace .dw-time-grid :is(.text-\[10px\], .text-\[11px\]) { font-size: 12px; }
+.dw-workspace .dw-time-grid .dw-grid-event { font-size: 12px; }
+.dw-workspace .dw-home-grid { flex: 0 0 auto; gap: 12px; align-items: start; grid-template-rows: auto auto auto; }
+.dw-workspace .dw-home-grid .dw-week-panel,
+.dw-workspace .dw-home-grid .dw-day-panel,
+.dw-workspace .dw-home-grid > aside > [data-slot="card"],
+.dw-workspace .dw-home-grid .dw-time-grid { border: 1px solid var(--dw-line); border-radius: var(--dw-radius); }
+.dw-workspace .dw-home-grid > aside > [data-slot="card"],
+.dw-workspace .dw-home-grid .dw-time-grid { height: auto; }
+.dw-workspace .dw-home-grid .dw-calendar-scroll { border: 0; }
+.dw-desktop-modal.dw-glass-dialog { border-radius: 8px; }
+
+@media (max-width: 760px) {
+  .dw-workspace.dw-desktop { padding: 0; }
+  .dw-workspace .dw-app-header, .dw-workspace-home .dw-app-header { margin: 8px 12px 0; border: 1px solid var(--dw-line); border-radius: var(--dw-radius); }
+  .dw-workspace .dw-mobile-nav { background: var(--dw-surface); border: 1px solid var(--dw-line); border-radius: 16px; box-shadow: 0 4px 18px rgb(0 0 0 / 10%); }
+}

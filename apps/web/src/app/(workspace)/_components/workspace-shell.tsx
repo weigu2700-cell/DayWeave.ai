@@ -14,15 +14,26 @@ import "./styles/workspace-family.css";
 import "./styles/workspace-monochrome.css";
 import "./styles/workspace-preview.css";
 import "./styles/workspace-home.css";
+import "./styles/workspace-system.css";
 import type { PublicUser } from "@/features/auth/types";
 import { Button } from "@/components/ui/button";
 import { usePathname } from "next/navigation";
 import ChatView from "@/features/chat/components/chat-view";
 import { TaskCreateDialog } from "@/features/tasks/components/task-create-dialog";
 
-export default function WorkspaceShell({ children, user, chatEnabled }: { children: ReactNode; user?: PublicUser; chatEnabled: boolean }) {
+export default function WorkspaceShell({
+  children,
+  user,
+  chatEnabled,
+}: {
+  children: ReactNode;
+  user?: PublicUser;
+  chatEnabled: boolean;
+}) {
   return (
-    <WorkspaceContent user={user} chatEnabled={chatEnabled}>{children}</WorkspaceContent>
+    <WorkspaceContent user={user} chatEnabled={chatEnabled}>
+      {children}
+    </WorkspaceContent>
   );
 }
 
@@ -40,17 +51,38 @@ function Brand() {
   );
 }
 
-function WorkspaceContent({ children, user, chatEnabled }: { children: ReactNode; user?: PublicUser; chatEnabled: boolean }) {
+function WorkspaceContent({
+  children,
+  user,
+  chatEnabled,
+}: {
+  children: ReactNode;
+  user?: PublicUser;
+  chatEnabled: boolean;
+}) {
   const [expanded, setExpanded] = useState(true);
   const { theme } = useWorkspaceTheme();
   const pathname = usePathname();
-  const pageTitle = ({ "/home": "我的一天", "/tasks": "全部任务", "/calendar": "日历", "/family": "家庭预览", "/finance": "记账预览", "/chat": "小谱" } as Record<string, string>)[pathname] ?? "工作台";
+  const pageTitle =
+    (
+      {
+        "/home": "我的一天",
+        "/tasks": "全部任务",
+        "/calendar": "日历",
+        "/family": "家庭预览",
+        "/finance": "记账预览",
+        "/chat": "小谱",
+      } as Record<string, string>
+    )[pathname] ?? "工作台";
 
   return (
-    <div data-theme={theme} className={`
+    <div
+      data-theme={theme}
+      className={`
       dw-workspace dw-desktop dw-family ${pathname === "/home" ? "dw-workspace-home" : ""}
       ${expanded ? "" : " dw-rail-collapsed"}
-      `}>
+      `}
+    >
       <aside className="dw-rail" aria-label="侧边栏">
         <Brand />
         <AppSidebar />
@@ -84,16 +116,31 @@ function WorkspaceContent({ children, user, chatEnabled }: { children: ReactNode
       </aside>
       <div className="dw-mobile-bar">
         <Brand />
-        <div className="flex items-center gap-2"><ThemeSettings /><LogoutButton /></div>
+        <div className="flex items-center gap-2">
+          <ThemeSettings />
+          <LogoutButton />
+        </div>
       </div>
       <div className="dw-workspace-body">
         <header className="dw-app-header">
-          <div className="dw-app-header-label">有谱 <span aria-hidden="true">/</span> {pageTitle}</div>
+          <div className="dw-app-header-label">
+            有谱 <span aria-hidden="true">/</span> {pageTitle}
+          </div>
           <TaskCreateDialog />
         </header>
-        <div className={`dw-workspace-columns ${pathname === "/chat" || pathname === "/home" ? "dw-workspace-columns-chat" : ""}`}>
-          <main id="workspace-main" className="dw-content">{children}</main>
-          {pathname !== "/chat" && pathname !== "/home" && <aside className="dw-agent-panel" aria-label="小谱助手"><ChatView enabled={chatEnabled} compact /></aside>}
+        <div
+          className={`dw-workspace-columns ${
+            pathname === "/chat" || pathname === "/home" ? "dw-workspace-columns-chat" : ""
+          }`}
+        >
+          <main id="workspace-main" className="dw-content">
+            {children}
+          </main>
+          {pathname !== "/chat" && pathname !== "/home" && (
+            <aside className="dw-agent-panel" aria-label="小谱助手">
+              <ChatView enabled={chatEnabled} compact />
+            </aside>
+          )}
         </div>
       </div>
       <div className="dw-mobile-nav">
