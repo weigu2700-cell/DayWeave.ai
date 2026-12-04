@@ -31,3 +31,6 @@ class ConversationNotFoundError(Exception):
 
 class ConversationBusyError(Exception):
     ...
+
+class ConversationRunStateError(Exception):
+    """会话运行状态不允许当前操作。"""

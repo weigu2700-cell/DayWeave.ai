@@ -1,5 +1,7 @@
+from typing import Literal
+from app.agent.runtime.models import AgentRunStatus, AgentStopReason
 from uuid import UUID
-from sqlalchemy import func, select, exists
+from sqlalchemy import func, select, exists, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.conversations.model.message import Message
@@ -62,3 +64,40 @@ class MessageRepository:
 
     async def next_sequence(self, conversation_id: UUID) -> int:
         return await self.get_max_sequence(conversation_id) + 1
+
+
+    async def finish_pending_message(
+            self,
+            *,
+            conversation_id: UUID,
+            assistant_message_id: UUID,
+            run_id: UUID,
+            content: str | None,
+            run_status: AgentRunStatus,
+            stop_reason: AgentStopReason,
+            business_state: Literal[
+                "not_attempted", "reported", "unknown"
+            ],
+            business_result: dict[str, object] | None,
+    ) -> UUID | None:
+        operation = (
+            update(Message)
+            .where(
+                Message.conversation_id == conversation_id,
+                Message.id == assistant_message_id,
+                Message.run_id == run_id,
+                Message.role == "assistant",
+                Message.run_status == "pending",
+            )
+            .values(
+                run_status=run_status,
+                stop_reason=stop_reason,
+                business_state=business_state,
+                business_result=business_result,
+                content=content,
+            )
+            .returning(Message.id)
+        )
+
+        return await self.session.scalar(operation)
+

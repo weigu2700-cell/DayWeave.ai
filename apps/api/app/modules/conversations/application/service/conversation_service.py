@@ -1,8 +1,13 @@
-from app.core.exceptions import ConversationNotFoundError, ConversationBusyError
+from app.agent.runtime.models import AgentRunStatus, AgentStopReason
+from app.core.exceptions import (
+    ConversationNotFoundError,
+    ConversationBusyError,
+    ConversationRunStateError,
+)
 import uuid
 from datetime import datetime, timezone
 
-from app.modules.conversations.application.models import BeginRunResult
+from app.modules.conversations.application.models import BeginRunResult, FinishRunRequest
 from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,7 +17,6 @@ from app.modules.conversations.schema.conversation_schema import (
     ConversationCreate,
     ConversationUpdate,
 )
-from app.modules.conversations.schema.message_schema import MessageCreate
 from app.modules.conversations.infrastructure.conversation_repository import ConversationRepository
 from app.modules.conversations.infrastructure.message_repository import MessageRepository
 from app.modules.conversations.application.conversation_protocol import ConversationProtocol
@@ -152,9 +156,47 @@ class ConversationService(ConversationProtocol):
 
             return BeginRunResult(
                 conversation_id=conversation_id,
+                user_id=user_id,
                 run_id=run_id,
                 user_message_id=user_message.id,
                 assistant_message_id=assistant_message.id,
             )
+
+    async def finish_run(
+            self,
+            *,
+            execution: BeginRunResult,
+            request: FinishRunRequest,
+    ) -> None:
+
+        async with self.session.begin():
+            conversation = await self.repository.get_by_id_for_update(
+                execution.conversation_id,
+                execution.user_id,
+            )
+
+            if conversation is None:
+                raise ConversationNotFoundError(
+                    404,
+                    "未找到对话"
+                )
+
+            result = await self.message_repository.finish_pending_message(
+                conversation_id=conversation.id,
+                assistant_message_id=execution.assistant_message_id,
+                run_id=execution.run_id,
+                content=request.content,
+                run_status=AgentRunStatus(request.run_status),
+                stop_reason=AgentStopReason(request.stop_reason),
+                business_state=request.business_state,
+                business_result=request.business_result,
+            )
+
+            if result is None:
+                raise ConversationRunStateError("待处理的助手消息不存在或状态已变更")
+
+            conversation.updated_at = datetime.now(timezone.utc)
+
+            await self.session.flush()
 
 
