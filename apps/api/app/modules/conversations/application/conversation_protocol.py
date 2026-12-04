@@ -2,22 +2,27 @@ from typing import Protocol
 from uuid import UUID
 
 from app.modules.conversations.model.conversation import Conversation
+from app.modules.conversations.model.message import Message
 from app.modules.conversations.schema.conversation_schema import (
-    ConversationCreate, ConversationUpdate, ConversationList, ConversationRead
+    ConversationCreate,
+    ConversationUpdate,
 )
+from app.modules.conversations.schema.message_schema import MessageCreate
 
 
 class ConversationProtocol(Protocol):
 
     async def create_conversation(
             self,
-            request: ConversationCreate
+            user_id: UUID,
+            request: ConversationCreate,
     ) -> Conversation:
         ...
 
     async def update_conversation(
             self,
-            request: ConversationUpdate
+            user_id: UUID,
+            request: ConversationUpdate,
     ) -> Conversation:
         ...
 
@@ -29,7 +34,14 @@ class ConversationProtocol(Protocol):
 
     async def get_conversation(
             self,
+            user_id: UUID,
             conversation_id: UUID,
-            user_id: UUID
     ) -> Conversation:
+        ...
+
+    async def create_message(
+            self,
+            user_id: UUID,
+            request: MessageCreate,
+    ) -> Message:
         ...

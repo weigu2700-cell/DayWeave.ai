@@ -21,14 +21,12 @@ class ConversationCreate(BaseModel):
     model_config = ConfigDict(from_attributes=True, extra="forbid")
 
     title: ConversationTitle = Field(default="新对话")
-    user_id: UUID
 
 
 class ConversationUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: UUID
-    user_id: UUID
     title: ConversationTitle
 
 
@@ -46,6 +44,7 @@ class ConversationRead(BaseModel):
 
     id: UUID
     user_id: UUID
+    title: str
     created_at: AwareDatetime
     updated_at: AwareDatetime
     messages: list[MessageRead]

@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.conversations.model.conversation import Conversation
@@ -35,8 +35,8 @@ class ConversationRepository:
 
     async def get_by_id_for_update(
             self,
-            user_id:UUID,
-            conversation_id:UUID
+            conversation_id:UUID,
+            user_id:UUID
     ) -> Conversation | None:
 
         row_lock_operation = (
@@ -64,21 +64,9 @@ class ConversationRepository:
             )
             .order_by(
                 Conversation.updated_at.desc(),
-                Conversation.created_at.desc()
+                Conversation.id.desc()
             )
         )
 
         conversations = await self.session.execute(operation)
         return list(conversations.scalars())
-
-
-    async def update_title(
-            self,
-            title:str
-    ) -> None:
-        operation = (
-            update(Conversation.title)
-            .values(title=title)
-        )
-
-        await self.session.execute(operation)

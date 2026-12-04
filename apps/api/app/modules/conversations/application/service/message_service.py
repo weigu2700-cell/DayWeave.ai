@@ -1,36 +1,30 @@
 from uuid import UUID
-from app.modules.conversations.model.message import Message
-from app.modules.conversations.schema.message_schema import MessageCreate
-from app.modules.conversations.infrastructure.message_repository import MessageRepository
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.conversations.application.message_protocol import MessageProtocol
+from app.modules.conversations.infrastructure.conversation_repository import ConversationRepository
+from app.modules.conversations.infrastructure.message_repository import MessageRepository
+from app.modules.conversations.model.message import Message
 
-class MessageService:
-    def __init__(self, session: AsyncSession):
-        self.session = session
+
+class MessageService(MessageProtocol):
+    def __init__(self, session: AsyncSession) -> None:
         self.repository = MessageRepository(session)
-
-
-    async def create_message(
-            self,
-            request: MessageCreate
-    ) -> Message:
-
-        message = Message(
-            role=request.role,
-            conversation_id=request.conversation_id,
-            content=request.content
-        )
-
-        self.repository.add(message)
-        await self.session.flush()
-
-        return message
-
+        self.conversation_repository = ConversationRepository(session)
 
     async def list_messages(
             self,
-            conversation_id: UUID
+            conversation_id: UUID,
+            user_id: UUID,
     ) -> list[Message]:
+
+        conversation = await self.conversation_repository.get_by_id(
+            conversation_id,
+            user_id,
+        )
+
+        if conversation is None:
+            raise ValueError("对话不存在")
 
         return await self.repository.list_by_conversation_id(conversation_id)

@@ -25,3 +25,9 @@ class InvalidCredentialsError(ValueError):
 
 class RateLimitExceededError(Exception):
     """登录请求过于频繁，已触发固定窗口限流。"""
+
+class ConversationNotFoundError(Exception):
+    ...
+
+class ConversationBusyError(Exception):
+    ...

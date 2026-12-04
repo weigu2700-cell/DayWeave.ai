@@ -1,60 +1,66 @@
+from app.core.exceptions import ConversationNotFoundError, ConversationBusyError
+import uuid
+from datetime import datetime, timezone
+
+from app.modules.conversations.application.models import BeginRunResult
 from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.conversations.model.conversation import Conversation
+from app.modules.conversations.model.message import Message
 from app.modules.conversations.schema.conversation_schema import (
     ConversationCreate,
-    ConversationUpdate
+    ConversationUpdate,
 )
+from app.modules.conversations.schema.message_schema import MessageCreate
 from app.modules.conversations.infrastructure.conversation_repository import ConversationRepository
+from app.modules.conversations.infrastructure.message_repository import MessageRepository
 from app.modules.conversations.application.conversation_protocol import ConversationProtocol
+
 
 class ConversationService(ConversationProtocol):
 
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
         self.repository = ConversationRepository(session)
-
+        self.message_repository = MessageRepository(session)
 
     async def create_conversation(
             self,
+            user_id: UUID,
             request: ConversationCreate,
     ) -> Conversation:
 
         conversation = Conversation(
-            user_id=request.user_id,
+            user_id=user_id,
             title=request.title,
         )
 
-        self.repository.add(conversation)
-        await self.session.flush()
+        async with self.session.begin():
+            self.repository.add(conversation)
+            await self.session.flush()
 
         return conversation
 
-
     async def update_conversation(
             self,
+            user_id: UUID,
             request: ConversationUpdate,
     ) -> Conversation:
 
         async with self.session.begin():
-            for_update_lock = await self.repository.get_by_id_for_update(
+            conversation = await self.repository.get_by_id_for_update(
                 request.id,
-                request.user_id,
+                user_id,
             )
 
-            if for_update_lock is None:
+            if conversation is None:
                 raise ValueError("对话未找到")
 
-            await self.repository.update_title(request.title)
+            conversation.title = request.title
             await self.session.flush()
 
-            return Conversation(
-                id=request.id,
-                user_id=request.user_id,
-                title=request.title
-            )
-
+        return conversation
 
     async def list_conversations(
             self,
@@ -67,11 +73,10 @@ class ConversationService(ConversationProtocol):
 
         return conversation_list
 
-
     async def get_conversation(
             self,
+            user_id: UUID,
             conversation_id: UUID,
-            user_id: UUID
     ) -> Conversation:
 
         conversation = await self.repository.get_by_id(
@@ -83,3 +88,73 @@ class ConversationService(ConversationProtocol):
             raise ValueError("未找到对话")
 
         return conversation
+
+
+    async def begin_run(
+            self,
+            *,
+            conversation_id: UUID,
+            user_id: UUID,
+            content: str
+    ) -> BeginRunResult:
+
+        async with self.session.begin():
+            conversation = await self.repository.get_by_id_for_update(
+                conversation_id,
+                user_id,
+            )
+
+            if conversation is None:
+                raise ConversationNotFoundError(
+                    404,
+                    "对话不存在"
+                )
+
+            has_pending_run = await self.message_repository.has_pending_run(
+                conversation.id,
+            )
+
+            if has_pending_run:
+                raise ConversationBusyError(
+                    409,
+                    "有正在响应的消息"
+                )
+
+            sequence = await self.message_repository.next_sequence(
+                conversation_id,
+            )
+
+            run_id = uuid.uuid4()
+
+            user_message = Message(
+                conversation_id=conversation_id,
+                sequence=sequence,
+                role="user",
+                content=content,
+                run_id=run_id,
+            )
+
+            self.message_repository.add(user_message)
+
+            assistant_message = Message(
+                conversation_id=conversation_id,
+                sequence=sequence + 1,
+                role="assistant",
+                content=None,
+                run_id=run_id,
+                run_status="pending",
+            )
+
+            self.message_repository.add(assistant_message)
+            conversation.updated_at = datetime.now(timezone.utc)
+
+            await self.session.flush()
+
+            return BeginRunResult(
+                conversation_id=conversation_id,
+                run_id=run_id,
+                user_message_id=user_message.id,
+                assistant_message_id=assistant_message.id,
+            )
+
+
