@@ -2,13 +2,13 @@
 
 ## 模块与导入
 
-- 按现有业务职责组织代码。HTTP 和 Agent Handler 从对应业务的 `protocol/services/*_protocol.py` 导入接口。简单查询和 CRUD 由已有 Service 实现，跨服务编排出现后再引入共用的用例入口。
-- Service 通过构造参数接收 `protocol/repositories/*_protocol.py` 中按资源定义的数据访问接口。`app/composition.py` 提供生产装配，同一业务事务的 Service 和 Repository 共用同一个 Session。测试可复用这些工厂，或在需要单独验证编排时注入符合契约的替代实现。
-- 接口文件用业务或资源前缀命名，集中在 `app/protocol/`，按 Service 和 Repository 分子目录。一个文件可以维护同一能力的相关接口，例如任务读写接口与其只读子集。调用方直接导入具体接口文件。
+- 按现有业务职责组织代码。HTTP 和 Agent Handler 从对应业务的 对应 `modules/*/application/*_protocol.py` 导入接口。简单查询和 CRUD 由已有 Service 实现，跨服务编排出现后再引入共用的用例入口。
+- Service 通过构造参数接收按资源定义的具体 Repository。`app/bootstrap/composition.py` 提供生产装配，同一业务事务的 Service 和 Repository 共用同一个 Session。测试可复用这些工厂，或在需要单独验证编排时注入符合契约的替代实现。
+- 业务接口文件用业务或资源前缀命名，放在所属模块的 `application/`。一个文件可以维护同一能力的相关接口，例如任务读写接口与其只读子集。调用方直接导入具体接口文件。
 - 后端使用 `app.*` 绝对导入。避免通配符、循环重导出和动态导入。包入口只维护必要的公共符号，保留 Alembic 模型注册。移动文件时一起更新实际入口、测试导入和 Mock Patch Path。
 - 前端由 `app/` 组合业务。单 Feature 使用的组件、Hook、请求、类型和工具留在该 Feature。Feature 通过路由组合跨业务行为。真正共享的 UI、类型、Hooks、传输逻辑和 Provider 使用对应的顶层目录。
 - 声明框架入口时按 App Router 约定组织。`page.tsx` 和 `layout.tsx` 负责组合和 Metadata，较大的专用视图放路由私有目录。组件默认在服务端，交互状态、浏览器 API 和事件处理使用尽可能小的 Client Component 边界。
-- 前端采用具名模块导出，现有组件和 Next.js 入口可按其惯例保留默认导出。类型用 `import type` 或内联 `type`。跨目录引用优先 `@/`，局部模块可用相对导入。共享组件沿用现有 shadcn 组织和 Tailwind/CSS 变量。
+- 前端采用具名模块导出，现有组件和 Next.js 入口可按其惯例保留默认导出。类型用 `import type` 或内联 `type`。跨目录引用优先 `@/`，局部模块可用相对导入。跨 Web 应用复用的基础组件放在 `packages/ui`，Web 专用组件留在 `apps/web/src/components/ui`；共享包不依赖 Feature 或应用模块，宿主提供主题变量。
 
 ## 命名
 

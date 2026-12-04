@@ -10,13 +10,13 @@ Read these files before changing code:
 2. `docs/architecture.md` — module layout, dependency rules, transaction ownership and the BFF boundary.
 3. `docs/business-rules.md` — domain invariants and the confirmed-but-unimplemented MVP rules.
 4. `docs/engineering-standards.md` — naming, layering, API and validation conventions.
-5. `web/day-weave-app/AGENTS.md` — frontend-specific rules.
+5. `apps/web/AGENTS.md` — frontend-specific rules.
 
 ## What actually exists
 
-- **Backend**: FastAPI, SQLAlchemy Async, PostgreSQL and Alembic under `backend/day-waeve-server`. HTTP endpoints cover authentication, tasks, calendar events, time blocks and agenda queries. Task write endpoints are idempotent and scoped to the authenticated user.
+- **Backend**: FastAPI, SQLAlchemy Async, PostgreSQL and Alembic under `apps/api`. HTTP endpoints cover authentication, tasks, calendar events, time blocks and agenda queries. Task write endpoints are idempotent and scoped to the authenticated user.
 - **Manual scheduling**: a deterministic scheduler finds the earliest valid block inside a user-chosen window while respecting hard constraints. Changing a hard constraint may invalidate a schedule; conflicts are returned as HTTP 409.
-- **Agent Runtime**: a self-built library under `backend/day-waeve-server/app/agent/`. It runs an LLM tool-calling loop with authorization checks, context validation, budget policy, cancellation and an OpenAI-compatible Responses gateway.
+- **Agent Runtime**: a self-built library under `apps/api/app/agent/`. It runs an LLM tool-calling loop with authorization checks, context validation, budget policy, cancellation and an OpenAI-compatible Responses gateway.
 - **Tools**: exactly one tool is registered, `get_task`. It is a read-only query by task ID scoped to the trusted user. There are no write tools.
 - **Chat (小谱)**: a development-only text adapter in the Next.js app. It calls the OpenAI Responses API directly, is enabled only when `NODE_ENV=development` and a model is configured, and explicitly cannot read or change tasks or calendar events.
 
@@ -30,7 +30,7 @@ Read these files before changing code:
 ## How to make changes safely
 
 - Preserve the existing working tree. Do not discard or overwrite uncommitted user changes; check `git status` first.
-- Keep the dependency direction: HTTP handlers and agent handlers use business `Protocol`s; services use data-access `Protocol`s. `app/composition.py` wires a single session per operation; services own transactions.
+- Keep the dependency direction: HTTP handlers and agent handlers use business `Protocol`s; services use concrete repositories. `app/bootstrap/composition.py` wires a single session per operation; services own transactions.
 - Keep request/response schemas, routes, transaction boundaries and database migrations stable unless the task explicitly requires a change.
 - Run checks from each project directory. Backend: `uv run --locked pytest`, `uv run --locked pyrefly check app tests scripts`, `uv run --locked python -m compileall -q app tests alembic scripts`. Frontend: `pnpm lint`, `pnpm exec next typegen`, `pnpm exec tsc --noEmit --incremental false`, `node --test tests/*.test.mjs`, `pnpm build`.
 - Integration tests need a local PostgreSQL database named `dayweave_test` with migrations applied. See `docs/local-development.md`.

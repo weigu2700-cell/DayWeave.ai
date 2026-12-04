@@ -386,75 +386,17 @@ flowchart TD
 
 ```text
 DayWeave/
-├── backend/
-│   └── day-waeve-server/
-│       ├── app/
-│       │   ├── main.py
-│       │   ├── composition.py
-│       │   ├── api/
-│       │   ├── agent/
-│       │   │   ├── budget/
-│       │   │   ├── context/
-│       │   │   ├── gateway/
-│       │   │   ├── runtime/
-│       │   │   ├── tools/
-│       │   │   └── protocol.py
-│       │   ├── core/
-│       │   ├── db/
-│       │   ├── domain/
-│       │   ├── protocol/
-│       │   ├── repositories/
-│       │   ├── scheduling/
-│       │   ├── schemas/
-│       │   └── services/
-│       ├── alembic/
-│       ├── scripts/
-│       ├── tests/
-│       ├── compose.yaml
-│       ├── pyproject.toml
-│       └── uv.lock
-│
-├── web/
-│   └── day-weave-app/
-│       ├── app/
-│       │   ├── (auth)/
-│       │   ├── (public)/
-│       │   ├── (workspace)/
-│       │   ├── api/
-│       │   ├── llms.txt/
-│       │   ├── robots.ts
-│       │   └── sitemap.ts
-│       ├── components/
-│       ├── features/
-│       │   ├── auth/
-│       │   ├── calendar/
-│       │   ├── chat/
-│       │   ├── marketing/
-│       │   └── tasks/
-│       ├── hooks/
-│       ├── lib/
-│       ├── providers/
-│       ├── types/
-│       ├── public/
-│       ├── tests/
-│       ├── package.json
-│       └── pnpm-lock.yaml
-│
-├── .agents/
-│   └── skills/
-│       └── dayweave-development/
-│           └── SKILL.md
-│
-├── docs/
-│   ├── architecture.md
-│   ├── business-rules.md
-│   ├── engineering-standards.md
-│   ├── agent-guide.md
-│   └── local-development.md
-│
-├── AGENTS.md
-├── llms.txt
-└── README.md
+├── apps/
+│   ├── api/                  # FastAPI、业务模块、Agent Runtime、Alembic
+│   └── web/                  # Next.js（源码在 src/）
+├── packages/
+│   ├── api-client/           # OpenAPI、生成类型和共享客户端
+│   └── ui/                   # React Web 共享组件
+├── docs/                     # 架构、规则、ADR 和开发指南
+├── scripts/                  # 统一开发启动入口
+├── pnpm-workspace.yaml
+├── pnpm-lock.yaml
+└── AGENTS.md
 ```
 
 ### 后端模块职责
@@ -465,11 +407,11 @@ DayWeave/
 | `agent` | 模型交互、上下文、预算及工具执行 |
 | `core` | 配置、安全、限流、异常和幂等基础能力 |
 | `db` | 数据库连接、ORM Base 与 Session Factory |
-| `domain` | 业务实体与持久化模型 |
-| `protocol` | 业务服务与数据访问接口 |
-| `repositories` | 数据库访问 |
-| `scheduling` | 时间区间计算与排程约束 |
-| `schemas` | Pydantic 数据契约 |
+| `modules` | 按身份、任务、排程、会话和助手组织业务 |
+| `modules/*/application` | 业务服务、用例和接口 |
+| `modules/*/infrastructure` | 各业务模型与数据库访问 |
+| `modules/planning/domain/engine` | 纯排程计算与约束 |
+| `bootstrap` | 应用工厂、生命周期、路由和依赖装配 |
 | `services` | 业务规则与事务操作 |
 | `composition.py` | Service 与 Repository 的依赖装配 |
 
@@ -509,7 +451,7 @@ DayWeave/
 进入后端目录：
 
 ```bash
-cd backend/day-waeve-server
+cd apps/api
 ```
 
 创建 `.env` 文件：
@@ -544,6 +486,8 @@ uv sync --locked
 uv run alembic upgrade head
 ```
 
+完成数据库启动和迁移后，也可以在仓库根目录执行 `python3 scripts/dev.py`，在同一终端启动 FastAPI 与 Next.js；按 Ctrl+C 同时停止。
+
 ### 3. 启动 FastAPI
 
 ```bash
@@ -564,7 +508,7 @@ uv run uvicorn app.main:app \
 打开另一个终端，从项目根目录进入前端：
 
 ```bash
-cd web/day-weave-app
+cd apps/web
 ```
 
 创建 `.env.local` 文件：
@@ -654,7 +598,7 @@ LLM_TIMEOUT=
 进入后端目录：
 
 ```bash
-cd backend/day-waeve-server
+cd apps/api
 ```
 
 首次运行数据库集成测试前，创建独立测试数据库：
@@ -698,7 +642,7 @@ uv run --locked python -m compileall -q app tests alembic scripts
 进入前端目录：
 
 ```bash
-cd web/day-weave-app
+cd apps/web
 ```
 
 执行 ESLint：
@@ -722,7 +666,9 @@ pnpm exec tsc --noEmit --incremental false
 执行现有前端测试：
 
 ```bash
+pnpm test
 node --test tests/*.test.mjs
+pnpm api:check
 ```
 
 执行生产构建：
@@ -877,7 +823,7 @@ DayWeave 希望为个人开发者、全栈工程师和 AI Agent 开发者提供�
 
 排程算法应该与模型调用和数据库写入解耦。
 
-推荐将计算逻辑组织在 `app/scheduling/`，由业务服务负责提供输入、验证方案与持久化结果。
+推荐将计算逻辑组织在 `app/modules/planning/domain/engine/`，由业务服务负责提供输入、验证方案与持久化结果。
 
 排程算法不应直接依赖：
 
