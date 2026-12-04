@@ -1,0 +1,57 @@
+/* The home page keeps the working surfaces white and lets the calendar take the wider column. */
+.dw-workspace-home[data-theme="light"] {
+  --background: #fff;
+  --dw-base: #fff;
+  --dw-surface: #fff;
+  --dw-line: #e5e8e9;
+  --dw-primary: #285c68;
+  --dw-selected: #e9f1f2;
+  --dw-action-soft: #f3f7f7;
+  --dw-focus: #285c68;
+  --dw-event-fill: #f8e8d2;
+  --dw-event-ink: #76501d;
+  --dw-task-fill: #e5eafb;
+  --dw-task-ink: #344b7c;
+}
+
+.dw-workspace-home.dw-desktop { gap: 0; padding: 0; }
+.dw-workspace-home .dw-rail { border: 0; border-right: 1px solid var(--dw-line); border-radius: 0; }
+.dw-workspace-home .dw-workspace-body { gap: 0; }
+.dw-workspace-home .dw-app-header { border: 0; border-bottom: 1px solid var(--dw-line); border-radius: 0; }
+.dw-workspace-home .dw-page.dw-page-home { max-width: none; padding: 24px; }
+.dw-workspace-home .dw-today-header { margin-bottom: 20px; }
+.dw-workspace-home .dw-home-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.9fr) minmax(0, 2fr);
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas: "toolbar toolbar" "day calendar" "inbox calendar";
+  align-content: start;
+  gap: 12px;
+}
+.dw-workspace-home .dw-home-grid > .dw-agenda-content { display: contents; }
+.dw-workspace-home .dw-home-grid .dw-week-panel { grid-area: toolbar; }
+.dw-workspace-home .dw-home-grid .dw-week-panel header { margin-bottom: 0; }
+.dw-workspace-home .dw-home-grid .dw-day-panel { grid-area: day; min-width: 0; }
+.dw-workspace-home .dw-home-grid .dw-calendar-scroll { grid-area: calendar; min-width: 0; overflow-x: auto; }
+.dw-workspace-home .dw-home-grid .dw-time-grid { min-width: 650px; height: 100%; }
+.dw-workspace-home .dw-home-grid > aside { grid-area: inbox; }
+.dw-workspace-home .dw-home-grid > .dw-agenda-loading { grid-area: toolbar; }
+.dw-workspace-home .dw-home-grid .dw-agenda-content > .dw-agenda-loading { grid-area: day; }
+.dw-workspace-home .dw-day-panel .dw-agenda-entry { grid-template-columns: 42px 3px minmax(0, 1fr) auto; gap: 7px; padding-inline: 14px; }
+.dw-workspace-home .dw-grid-event { box-shadow: none; }
+.dw-workspace-home .dw-hour-column[data-selected="true"] { background-color: var(--dw-action-soft); }
+
+@media (max-width: 1100px) {
+  .dw-workspace-home .dw-home-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "toolbar" "day" "calendar" "inbox";
+  }
+  .dw-workspace-home .dw-home-grid .dw-agenda-content > .dw-agenda-loading { grid-area: day; }
+}
+
+@media (max-width: 760px) {
+  .dw-workspace-home .dw-page.dw-page-home { padding: 16px 12px 24px; }
+  .dw-workspace-home .dw-app-header { margin: 8px 12px 0; border: 1px solid var(--dw-line); border-radius: 12px; }
+  .dw-workspace-home .dw-home-grid .dw-time-grid { height: auto; }
+}

@@ -11,6 +11,7 @@ import { requestErrorMessage } from "@/lib/api/errors";
 interface Props {
   initialDate?: string;
   full?: boolean;
+  home?: boolean;
   onDateChange?: (day: string) => void;
 }
 

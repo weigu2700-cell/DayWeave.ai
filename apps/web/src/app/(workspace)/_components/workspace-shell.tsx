@@ -13,6 +13,7 @@ import "./styles/workspace-desktop.css";
 import "./styles/workspace-family.css";
 import "./styles/workspace-monochrome.css";
 import "./styles/workspace-preview.css";
+import "./styles/workspace-home.css";
 import type { PublicUser } from "@/features/auth/types";
 import { Button } from "@/components/ui/button";
 import { usePathname } from "next/navigation";
@@ -47,7 +48,7 @@ function WorkspaceContent({ children, user, chatEnabled }: { children: ReactNode
 
   return (
     <div data-theme={theme} className={`
-      dw-workspace dw-desktop dw-family
+      dw-workspace dw-desktop dw-family ${pathname === "/home" ? "dw-workspace-home" : ""}
       ${expanded ? "" : " dw-rail-collapsed"}
       `}>
       <aside className="dw-rail" aria-label="侧边栏">
@@ -90,9 +91,9 @@ function WorkspaceContent({ children, user, chatEnabled }: { children: ReactNode
           <div className="dw-app-header-label">有谱 <span aria-hidden="true">/</span> {pageTitle}</div>
           <TaskCreateDialog />
         </header>
-        <div className={`dw-workspace-columns ${pathname === "/chat" ? "dw-workspace-columns-chat" : ""}`}>
+        <div className={`dw-workspace-columns ${pathname === "/chat" || pathname === "/home" ? "dw-workspace-columns-chat" : ""}`}>
           <main id="workspace-main" className="dw-content">{children}</main>
-          {pathname !== "/chat" && <aside className="dw-agent-panel" aria-label="小谱助手"><ChatView enabled={chatEnabled} compact /></aside>}
+          {pathname !== "/chat" && pathname !== "/home" && <aside className="dw-agent-panel" aria-label="小谱助手"><ChatView enabled={chatEnabled} compact /></aside>}
         </div>
       </div>
       <div className="dw-mobile-nav">

@@ -10,6 +10,7 @@ interface WeekCalendarProps {
   todayKey: string;
   controls?: ReactNode;
   dayCounts?: ReadonlyMap<string, number>;
+  compact?: boolean;
 }
 
 const weekdays = ["一", "二", "三", "四", "五", "六", "日"];
@@ -22,18 +23,19 @@ export default function WeekCalendar({
   todayKey,
   controls,
   dayCounts,
+  compact = false,
 }: WeekCalendarProps) {
   const days = getWeekDays(referenceDate);
   return (
     <section className="dw-glass-panel dw-week-panel p-4">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold leading-5">我的日程</h2>
+          <h2 className="text-base font-semibold leading-5">{compact ? "本周日历" : "我的日程"}</h2>
           <p className="text-xs text-muted-foreground">{dateRange.formatRange(days[0], days[6])}</p>
         </div>
         {controls}
       </header>
-      <div className="grid grid-cols-7 gap-1.5">
+      {!compact && <div className="grid grid-cols-7 gap-1.5">
         {days.map((date, index) => {
           const key = toDateKey(date);
           const today = todayKey === key;
@@ -56,7 +58,7 @@ export default function WeekCalendar({
             </button>
           );
         })}
-      </div>
+      </div>}
     </section>
   );
 }

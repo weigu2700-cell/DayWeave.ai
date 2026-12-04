@@ -30,7 +30,7 @@ export default function TodayView() {
         <div className="flex items-center gap-2 max-[390px]:flex-wrap">
           <Link
             href={selectedDate ? `/chat?date=${selectedDate}` : "/chat"}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-(--dw-control-radius) px-2.5 text-[13px] font-semibold whitespace-nowrap text-(--dw-primary) hover:bg-(--dw-action-soft) focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--dw-focus) min-[1101px]:hidden"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-(--dw-control-radius) px-2.5 text-[13px] font-semibold whitespace-nowrap text-(--dw-primary) hover:bg-(--dw-action-soft) focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--dw-focus)"
           >
             <MessageCircle size={16} aria-hidden="true" /> 问小谱
           </Link>
@@ -43,7 +43,7 @@ export default function TodayView() {
         </div>
       </header>
       <div className="dw-home-grid">
-        <WorkspaceAgenda key={selection?.blockId} initialDate={selection?.day} onDateChange={setSelectedDate} />
+        <WorkspaceAgenda key={selection?.blockId} initialDate={selection?.day} onDateChange={setSelectedDate} home />
         <aside id="inbox" aria-label="待安排任务" tabIndex={-1}>
           <TaskInbox onSchedule={setScheduling} />
         </aside>
