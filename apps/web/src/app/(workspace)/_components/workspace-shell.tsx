@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
 import LogoutButton from "../../../features/auth/components/logout-button";
 import AppSidebar from "./app-sidebar";
 import ThemeSettings from "./theme-settings";
@@ -20,6 +20,8 @@ import { Button } from "@/components/ui/button";
 import { usePathname } from "next/navigation";
 import ChatView from "@/features/chat/components/chat-view";
 import { TaskCreateDialog } from "@/features/tasks/components/task-create-dialog";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { WorkspaceDateContext } from "./workspace-date";
 
 export default function WorkspaceShell({
   children,
@@ -61,6 +63,7 @@ function WorkspaceContent({
   chatEnabled: boolean;
 }) {
   const [expanded, setExpanded] = useState(true);
+  const [selectedDate, setSelectedDate] = useState<string>();
   const { theme } = useWorkspaceTheme();
   const pathname = usePathname();
   const pageTitle =
@@ -126,21 +129,25 @@ function WorkspaceContent({
           <div className="dw-app-header-label">
             有谱 <span aria-hidden="true">/</span> {pageTitle}
           </div>
-          <TaskCreateDialog />
+          <div className="dw-header-actions">
+            <Sheet>
+              <SheetTrigger render={<Button variant="outline" />}>
+                <MessageCircle aria-hidden="true" /> 小谱
+              </SheetTrigger>
+              <SheetContent keepMounted className="dw-desktop-modal dw-glass-dialog dw-chat-drawer" aria-describedby={undefined}>
+                <SheetTitle className="sr-only">小谱对话</SheetTitle>
+                <ChatView enabled={chatEnabled} compact date={pathname === "/home" ? selectedDate : undefined} />
+              </SheetContent>
+            </Sheet>
+            <TaskCreateDialog />
+          </div>
         </header>
         <div
-          className={`dw-workspace-columns ${
-            pathname === "/chat" || pathname === "/home" ? "dw-workspace-columns-chat" : ""
-          }`}
+          className="dw-workspace-columns dw-workspace-columns-chat"
         >
           <main id="workspace-main" className="dw-content">
-            {children}
+            <WorkspaceDateContext.Provider value={setSelectedDate}>{children}</WorkspaceDateContext.Provider>
           </main>
-          {pathname !== "/chat" && pathname !== "/home" && (
-            <aside className="dw-agent-panel" aria-label="小谱助手">
-              <ChatView enabled={chatEnabled} compact />
-            </aside>
-          )}
         </div>
       </div>
       <div className="dw-mobile-nav">

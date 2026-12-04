@@ -45,13 +45,16 @@ export default function WeeklyAgenda({
   );
   useEffect(() => {
     // Resolve the initial date in the browser's timezone after hydration.
-    const timer = setTimeout(() => {
+    const updateDay = () => {
       const day = initialDate ?? toDateKey(new Date());
       setSelection(day);
       onDateChange?.(day);
-    }, 0);
-    return () => clearTimeout(timer);
-  }, [initialDate, onDateChange]);
+    };
+    const timer = setTimeout(updateDay, 0);
+    // The today view follows the local date if the workspace stays open overnight.
+    const midnightCheck = home ? setInterval(updateDay, 60_000) : undefined;
+    return () => { clearTimeout(timer); clearInterval(midnightCheck); };
+  }, [initialDate, onDateChange, home]);
 
   const weekStart = selection ? toDateKey(getWeekDays(localDay(selection))[0]) : "";
   const key = weekStart + ":" + revision + ":" + retry;
@@ -109,6 +112,22 @@ export default function WeeklyAgenda({
 
   function openDetail(item: AgendaItem) {
     setDetail({ kind: item.type === "task_block" ? "task-blocks" : "calendar-events", id: item.id, title: item.title });
+  }
+
+  if (home) {
+    return (
+      <>
+        {!hasResult ? (
+          <div className="dw-agenda-loading dw-glass-panel p-4">
+            <DataState loading={result?.key !== key} error={result?.key === key ? result.error : undefined} onRetry={() => setRetry((value) => value + 1)} />
+          </div>
+        ) : (
+          <DayAgenda selectedDate={selection} items={getDailyAgenda(items, selection)} pendingTaskIds={pendingTaskIds}
+            onComplete={onCompleteTask} onEdit={onEditTask} onDetail={openDetail} onAdd={openCreate} overview />
+        )}
+        {detail && <AgendaItemDialog key={detail.id ?? "new-event"} {...detail} day={selection} onClose={() => setDetail(null)} />}
+      </>
+    );
   }
 
   return (
@@ -170,16 +189,6 @@ export default function WeeklyAgenda({
         </div>
       ) : (
         <>
-          {home && <DayAgenda
-            selectedDate={selection}
-            items={getDailyAgenda(items, selection)}
-            pendingTaskIds={pendingTaskIds}
-            onComplete={onCompleteTask}
-            onEdit={onEditTask}
-            onDetail={openDetail}
-            onAdd={openCreate}
-            overview
-          />}
           {view === "week" && (
             <WeekTimeGrid
               days={getWeekDays(date)}
@@ -189,7 +198,7 @@ export default function WeeklyAgenda({
               onDetail={openDetail}
             />
           )}
-          {!home && <DayAgenda
+          <DayAgenda
             selectedDate={selection}
             items={getDailyAgenda(items, selection)}
             pendingTaskIds={pendingTaskIds}
@@ -198,7 +207,7 @@ export default function WeeklyAgenda({
             onDetail={openDetail}
             onAdd={openCreate}
             overview={!full || view === "day"}
-          />}
+          />
         </>
       )}
       {detail && (

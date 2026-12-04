@@ -1,4 +1,4 @@
-/* The home page keeps the working surfaces white and lets the calendar take the wider column. */
+/* The home page focuses on today's actions; the calendar owns the week view. */
 .dw-workspace-home[data-theme="light"] {
   --background: #fff;
   --dw-base: #fff;
@@ -22,36 +22,43 @@
 .dw-workspace-home .dw-today-header { margin-bottom: 20px; }
 .dw-workspace-home .dw-home-grid {
   display: grid;
-  grid-template-columns: minmax(280px, 0.9fr) minmax(0, 2fr);
-  grid-template-rows: auto auto 1fr;
-  grid-template-areas: "toolbar toolbar" "day calendar" "inbox calendar";
-  align-content: start;
+  grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
+  grid-template-rows: minmax(400px, 1fr);
+  grid-template-areas: "day attention";
+  align-content: stretch;
   gap: 12px;
 }
-.dw-workspace-home .dw-home-grid > .dw-agenda-content { display: contents; }
-.dw-workspace-home .dw-home-grid .dw-week-panel { grid-area: toolbar; }
-.dw-workspace-home .dw-home-grid .dw-week-panel header { margin-bottom: 0; }
 .dw-workspace-home .dw-home-grid .dw-day-panel { grid-area: day; min-width: 0; }
-.dw-workspace-home .dw-home-grid .dw-calendar-scroll { grid-area: calendar; min-width: 0; overflow-x: auto; }
-.dw-workspace-home .dw-home-grid .dw-time-grid { min-width: 650px; height: 100%; }
-.dw-workspace-home .dw-home-grid > aside { grid-area: inbox; }
-.dw-workspace-home .dw-home-grid > .dw-agenda-loading { grid-area: toolbar; }
-.dw-workspace-home .dw-home-grid .dw-agenda-content > .dw-agenda-loading { grid-area: day; }
+.dw-workspace-home .dw-home-grid > .dw-agenda-loading { grid-area: day; }
+.dw-workspace-home .dw-home-grid .dw-today-attention { grid-area: attention; min-width: 0; }
 .dw-workspace-home .dw-day-panel .dw-agenda-entry { grid-template-columns: 42px 3px minmax(0, 1fr) auto; gap: 7px; padding-inline: 14px; }
-.dw-workspace-home .dw-grid-event { box-shadow: none; }
-.dw-workspace-home .dw-hour-column[data-selected="true"] { background-color: var(--dw-action-soft); }
+.dw-today-calendar-link, .dw-today-attention-link { display: inline-flex; align-items: center; gap: 8px; color: var(--dw-primary); font-size: 13px; font-weight: 600; }
+.dw-today-calendar-link { min-height: 44px; }
+.dw-today-attention { display: flex; flex-direction: column; padding: 22px; }
+.dw-today-attention-header { display: flex; justify-content: space-between; gap: 12px; color: var(--dw-primary); }
+.dw-today-attention-header p { color: var(--dw-muted); font-size: 12px; }
+.dw-today-attention-header h2 { margin-top: 5px; color: var(--dw-ink); font-size: 18px; font-weight: 650; }
+.dw-today-attention-copy { margin-top: 10px; color: var(--dw-muted); font-size: 13px; line-height: 1.6; }
+.dw-today-attention-state { padding-block: 16px; }
+.dw-today-attention-empty { margin-block: 28px; color: var(--dw-muted); font-size: 14px; line-height: 1.6; }
+.dw-today-due-list { margin-top: 18px; border-top: 1px solid var(--dw-line); }
+.dw-today-due-list li { border-bottom: 1px solid var(--dw-line); }
+.dw-today-due-list button { display: grid; gap: 5px; width: 100%; min-height: 64px; padding: 12px 2px; text-align: left; }
+.dw-today-due-list button:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.dw-today-due-list span { overflow-wrap: anywhere; color: var(--dw-ink); font-size: 14px; font-weight: 600; }
+.dw-today-due-list small { color: var(--dw-muted); font-size: 12px; }
+.dw-today-attention-link { align-self: start; margin-top: auto; padding-top: 20px; }
 
 @media (max-width: 1100px) {
   .dw-workspace-home .dw-home-grid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
-    grid-template-areas: "toolbar" "day" "calendar" "inbox";
+    grid-template-areas: "day" "attention";
   }
-  .dw-workspace-home .dw-home-grid .dw-agenda-content > .dw-agenda-loading { grid-area: day; }
 }
 
 @media (max-width: 760px) {
   .dw-workspace-home .dw-page.dw-page-home { padding: 16px 12px 24px; }
   .dw-workspace-home .dw-app-header { margin: 8px 12px 0; border: 1px solid var(--dw-line); border-radius: 12px; }
-  .dw-workspace-home .dw-home-grid .dw-time-grid { height: auto; }
+  .dw-today-attention { min-height: 220px; padding: 18px; }
 }

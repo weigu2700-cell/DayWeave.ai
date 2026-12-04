@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Plus, RotateCcw } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { agentReplyText, sendChat } from "@/features/chat/api/chat-api";
@@ -11,6 +11,7 @@ import AiInput from "./ai-input";
 
 export default function ChatView({ date, enabled, compact = false }: { date?: string; enabled: boolean; compact?: boolean }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const titleId = useId();
   const [draft, setDraft] = useState("");
   const [status, setStatus] = useState<"idle" | "pending" | "error" | "stopped">("idle");
   const [error, setError] = useState("");
@@ -62,7 +63,7 @@ export default function ChatView({ date, enabled, compact = false }: { date?: st
   return (
     <section
       className={`${compact ? "dw-chat-compact" : "mx-auto grid px-3 pt-4 pb-5 min-[761px]:px-[clamp(24px,3.1vw,48px)] min-[761px]:pt-7 min-[761px]:pb-11 min-h-[min(760px,83dvh)] max-w-[940px] grid-rows-[auto_minmax(0,1fr)_auto] text-(--dw-ink) max-[760px]:min-h-[72dvh]"}`}
-      aria-labelledby="chat-title"
+      aria-labelledby={titleId}
     >
       <header className="flex items-center justify-between gap-3 border-b border-(--dw-line) pb-4">
         <div className="flex items-center gap-3">
@@ -70,7 +71,7 @@ export default function ChatView({ date, enabled, compact = false }: { date?: st
             <BrandMark />
           </span>
           <div>
-            <h1 id="chat-title" className="text-[25px] font-[650]">
+            <h1 id={titleId} className="text-[25px] font-[650]">
               小谱
             </h1>
             {date && (
