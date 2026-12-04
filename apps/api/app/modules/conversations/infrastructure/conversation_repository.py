@@ -15,6 +15,7 @@ class ConversationRepository:
         self.session.add(conversation)
         return conversation
 
+
     async def get_by_id(
             self,
             conversation_id:UUID,

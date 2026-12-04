@@ -48,4 +48,4 @@ class ConversationRead(BaseModel):
     user_id: UUID
     created_at: AwareDatetime
     updated_at: AwareDatetime
-    message: list[MessageRead]
+    messages: list[MessageRead]

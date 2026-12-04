@@ -11,7 +11,7 @@ from app.modules.conversations.application.conversation_protocol import Conversa
 
 class ConversationService(ConversationProtocol):
 
-    def __init__(self, session: AsyncSession):
+    def __init__(self, session: AsyncSession) -> None:
         self.session = session
         self.repository = ConversationRepository(session)
 
