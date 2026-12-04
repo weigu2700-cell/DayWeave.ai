@@ -33,7 +33,7 @@ class Conversation(Base):
     )
 
     title: Mapped[str] = mapped_column(
-        String(100),
+        String(200),
         nullable=False,
         default="新对话",
         server_default="新对话",
