@@ -74,7 +74,7 @@ def test_no_text_but_successful_business_result_is_kept():
     assert result[0].content
     assert '"status": "succeeded"' in result[0].content
     assert "task-1" in result[0].content
-    assert "[历史记录]" in result[0].content
+    assert "[服务端历史业务记录]" in result[0].content
 
 
 def test_no_text_with_unknown_business_result_keeps_unknown_state():

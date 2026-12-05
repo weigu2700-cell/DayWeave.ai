@@ -93,8 +93,14 @@ class ContextHistory:
 
         self._history = candidate_history
 
-    def ensure_within_limit(self, max_items: int) -> None:
-        history_count = len(self._history)
+    def ensure_within_limit(
+            self,
+            max_items: int,
+            *,
+            additional_items: int = 0,
+    ) -> None:
+        ...
+        history_count = len(self._history) + additional_items
         if history_count > max_items:
             raise ContextCapacityExceededError(
                 f"历史数量超过容量限制: {history_count} > {max_items}"

@@ -1,4 +1,3 @@
-from app.modules.assistant.application.context_builder import build_conversation_history
 from openai import (
     APIError,
     APIConnectionError,

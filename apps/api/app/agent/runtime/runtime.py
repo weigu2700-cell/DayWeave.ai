@@ -191,7 +191,10 @@ class AgentRuntime:
             async with asyncio.timeout_at(deadline) as run_timeout:
                 try:
                     history_context = ContextHistory(request.history)
-                    history_context.ensure_within_limit(policy.max_history_items)
+                    history_context.ensure_within_limit(
+                        policy.max_history_items,
+                        additional_items=len(request.conversation_history),
+                    )
 
                     for round_number in range(1, policy.max_round_count + 1):
                         allow_tool_calls = round_number < policy.max_round_count
@@ -225,7 +228,10 @@ class AgentRuntime:
                             round_response,
                             tool_results
                         )
-                        history_context.ensure_within_limit(policy.max_history_items)
+                        history_context.ensure_within_limit(
+                            policy.max_history_items,
+                            additional_items=len(request.conversation_history),
+                        )
                 except ContextCapacityExceededError:
                     return AgentRunResult(
                         status=AgentRunStatus.STOPPED,
