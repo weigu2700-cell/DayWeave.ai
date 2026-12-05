@@ -19,7 +19,7 @@ export default function ThemeSettings() {
     <Dialog>
       <DialogTrigger
         render={
-          <Button variant="ghost" className="dw-touch h-9 justify-start gap-2.5 rounded-[9px] px-3 text-[13px]" />
+          <Button aria-label="外观" variant="ghost" className="dw-touch h-9 justify-start gap-2.5 rounded-[9px] px-3 text-[13px]" />
         }
       >
         <Settings2 className="size-4" aria-hidden="true" />

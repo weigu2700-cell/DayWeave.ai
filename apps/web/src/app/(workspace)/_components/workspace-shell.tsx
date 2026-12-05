@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, MessageCircle, PanelsTopLeft, UserRound } from "lucide-react";
 import LogoutButton from "../../../features/auth/components/logout-button";
 import AppSidebar from "./app-sidebar";
 import ThemeSettings from "./theme-settings";
@@ -13,8 +13,8 @@ import "./styles/workspace-desktop.css";
 import "./styles/workspace-family.css";
 import "./styles/workspace-monochrome.css";
 import "./styles/workspace-preview.css";
-import "./styles/workspace-home.css";
 import "./styles/workspace-system.css";
+import "./styles/workspace-home.css";
 import type { PublicUser } from "@/features/auth/types";
 import { Button } from "@/components/ui/button";
 import { usePathname } from "next/navigation";
@@ -88,7 +88,7 @@ function WorkspaceContent({
     >
       <aside className="dw-rail" aria-label="侧边栏">
         <Brand />
-        <AppSidebar />
+        <div className="planner-nav"><AppSidebar /></div>
         <div className="dw-rail-footer">
           {user && (
             <div
@@ -117,18 +117,12 @@ function WorkspaceContent({
           </div>
         </div>
       </aside>
-      <div className="dw-mobile-bar">
-        <Brand />
-        <div className="flex items-center gap-2">
-          <ThemeSettings />
-          <LogoutButton />
-        </div>
-      </div>
       <div className="dw-workspace-body">
         <header className="dw-app-header">
           <div className="dw-app-header-label">
-            有谱 <span aria-hidden="true">/</span> {pageTitle}
+            <PanelsTopLeft size={15} aria-hidden="true" /> 工作台 <span aria-hidden="true">/</span> {pageTitle}
           </div>
+          <div className="mobile-brand"><Brand /></div>
           <div className="dw-header-actions">
             <Sheet>
               <SheetTrigger render={<Button variant="outline" />}>
@@ -140,6 +134,16 @@ function WorkspaceContent({
               </SheetContent>
             </Sheet>
             <TaskCreateDialog />
+            <div className="mobile-account">
+              <Sheet>
+                <SheetTrigger render={<Button variant="ghost" size="icon" aria-label="账户与外观" />}><UserRound /></SheetTrigger>
+                <SheetContent className="dw-desktop-modal dw-glass-dialog p-6" aria-describedby={undefined}>
+                  <SheetTitle>账户与外观</SheetTitle>
+                  <p>{user?.username}</p>
+                  <div className="flex items-center gap-3"><ThemeSettings /><LogoutButton /></div>
+                </SheetContent>
+              </Sheet>
+            </div>
           </div>
         </header>
         <div
@@ -149,9 +153,6 @@ function WorkspaceContent({
             <WorkspaceDateContext.Provider value={setSelectedDate}>{children}</WorkspaceDateContext.Provider>
           </main>
         </div>
-      </div>
-      <div className="dw-mobile-nav">
-        <AppSidebar />
       </div>
     </div>
   );

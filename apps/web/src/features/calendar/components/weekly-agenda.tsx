@@ -123,7 +123,7 @@ export default function WeeklyAgenda({
           </div>
         ) : (
           <DayAgenda selectedDate={selection} items={getDailyAgenda(items, selection)} pendingTaskIds={pendingTaskIds}
-            onComplete={onCompleteTask} onEdit={onEditTask} onDetail={openDetail} onAdd={openCreate} overview />
+            onComplete={onCompleteTask} onEdit={onEditTask} onDetail={openDetail} onAdd={openCreate} home />
         )}
         {detail && <AgendaItemDialog key={detail.id ?? "new-event"} {...detail} day={selection} onClose={() => setDetail(null)} />}
       </>

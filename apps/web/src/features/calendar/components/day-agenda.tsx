@@ -6,6 +6,8 @@ import { CalendarDays, Check, ChevronRight, Circle, ListTodo, Loader2, Plus } fr
 import { Button } from "@/components/ui/button";
 import type { AgendaItem } from "@/features/calendar/types";
 
+import { TodayFocus } from "./today-focus";
+
 interface DayAgendaProps {
   selectedDate: string;
   items: AgendaItem[];
@@ -15,6 +17,7 @@ interface DayAgendaProps {
   onDetail: (item: AgendaItem) => void;
   onAdd: () => void;
   overview?: boolean;
+  home?: boolean;
 }
 
 const timeFormat = new Intl.DateTimeFormat("zh-CN", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
@@ -31,14 +34,28 @@ function getRange(item: AgendaItem, dayStart: number, dayEnd: number) {
   };
 }
 
+function occupiedTimeLabel(ranges: ReadonlyArray<{ from: number; to: number }>) {
+  const occupied: { from: number; to: number }[] = [];
+  for (const { from, to } of ranges) {
+    const last = occupied.at(-1);
+    if (last && last.to >= from) last.to = Math.max(last.to, to);
+    else occupied.push({ from, to });
+  }
+  const busyMinutes = Math.round(occupied.reduce((sum, entry) => sum + entry.to - entry.from, 0) / 60000);
+  if (!busyMinutes) return "暂无时间占用";
+  const hours = Math.floor(busyMinutes / 60);
+  const minutes = busyMinutes % 60;
+  return "已安排 " + [hours && `${hours} 小时`, minutes && `${minutes} 分钟`].filter(Boolean).join(" ");
+}
+
 function DayBand({
-  items,
+  ranges,
   dayStart,
   dayEnd,
   now,
   onDetail,
 }: {
-  items: AgendaItem[];
+  ranges: Array<{ item: AgendaItem } & ReturnType<typeof getRange>>;
   dayStart: number;
   dayEnd: number;
   now: number;
@@ -53,14 +70,6 @@ function DayBand({
       position: ((date.getTime() - dayStart) / (dayEnd - dayStart)) * 100,
     });
   }
-  const ranges = items.map((item) => ({ item, ...getRange(item, dayStart, dayEnd) }));
-  const occupied: { from: number; to: number }[] = [];
-  for (const { from, to } of ranges) {
-    const last = occupied.at(-1);
-    if (last && last.to >= from) last.to = Math.max(last.to, to);
-    else occupied.push({ from, to });
-  }
-  const busyMinutes = Math.round(occupied.reduce((sum, entry) => sum + entry.to - entry.from, 0) / 60000);
   const pct = (time: number) => ((time - dayStart) / (dayEnd - dayStart)) * 100;
   const showNow = now >= dayStart && now < dayEnd;
 
@@ -68,11 +77,7 @@ function DayBand({
     <div className="dw-day-band">
       <div className="dw-band-caption">
         <span>时间分布</span>
-        <span>
-          {busyMinutes
-            ? `已安排 ${Math.floor(busyMinutes / 60) ? Math.floor(busyMinutes / 60) + " 小时 " : ""}${busyMinutes % 60 ? (busyMinutes % 60) + " 分钟" : ""}`.trim()
-            : "暂无时间占用"}
-        </span>
+        <span>{occupiedTimeLabel(ranges)}</span>
       </div>
       <div className="dw-band-track">
         {ranges.map(({ item, from, to, startLabel, endLabel }) => (
@@ -111,6 +116,7 @@ export default function DayAgenda({
   onDetail,
   onAdd,
   overview,
+  home = false,
 }: DayAgendaProps) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -133,98 +139,141 @@ export default function DayAgenda({
       ? items.find((item) => Date.parse(item.startAt) > now && item.taskStatus !== "completed")
       : undefined;
   const highlighted = live ?? next;
+  const ranges = items.map((item) => ({ item, ...getRange(item, start, end) }));
+  const focusRange = highlighted && getRange(highlighted, start, end);
 
   return (
-    <section className="dw-glass-panel dw-day-panel" aria-labelledby="day-agenda-title">
-      <header className="dw-island-header">
-        <div>
-          <h2 id="day-agenda-title">当日安排</h2>
-          <p>{dateFormat.format(day)}</p>
-        </div>
-        <span className="dw-quiet-count">{items.length} 项</span>
-      </header>
-      {overview && items.length > 0 && <DayBand items={items} dayStart={start} dayEnd={end} now={now} onDetail={onDetail} />}
-      {overview && highlighted && (
-        <button type="button" className="dw-next-item" onClick={() => onDetail(highlighted)}>
-          <span className="dw-next-label">{live ? "正在进行" : "接下来"}</span>
-          <span className="min-w-0 flex-1 truncate text-left font-medium">{highlighted.title}</span>
-          <time dateTime={highlighted.startAt}>{timeFormat.format(Date.parse(highlighted.startAt))}</time>
-          <ChevronRight size={16} aria-hidden="true" />
-        </button>
+    <>
+      {home && (
+        <TodayFocus
+          item={highlighted}
+          active={!!live}
+          hasItems={items.length > 0}
+          timeRange={focusRange && `${focusRange.startLabel} – ${focusRange.endLabel}`}
+          onDetail={onDetail}
+          onAdd={onAdd}
+        />
       )}
-      {items.length === 0 ? (
-        <div className="dw-agenda-empty">
-          <CalendarDays size={24} strokeWidth={1.5} aria-hidden="true" />
+      <section className="dw-glass-panel dw-day-panel" aria-labelledby="day-agenda-title">
+        <header className="dw-island-header">
           <div>
-            <p>这一天还没有安排</p>
-            <span>可以新建固定事件，或<Link className="dw-empty-task-link" href="/tasks">从任务清单安排</Link>。</span>
+            <h2 id="day-agenda-title">{home ? "今日时间线" : "当日安排"}</h2>
+            {home ? (
+              items.length > 0 && (
+                <p>
+                  {items.length} 项 · {occupiedTimeLabel(ranges)}
+                </p>
+              )
+            ) : (
+              <p>{dateFormat.format(day)}</p>
+            )}
           </div>
-          <Button type="button" variant="secondary" size="sm" onClick={onAdd}>
-            <Plus aria-hidden="true" />
-            新建日历事件
-          </Button>
-        </div>
-      ) : (
-        <ul className="dw-agenda-list">
-          {items.map((item) => {
-            const isTask = item.type === "task_block";
-            const taskId = item.taskId;
-            const completed = item.taskStatus === "completed";
-            const saving = !!taskId && pendingTaskIds.has(taskId);
-            const { startLabel, endLabel } = getRange(item, start, end);
-            return (
-              <li key={item.id} className="dw-agenda-entry" data-kind={item.type} data-completed={completed}>
-                <div className="dw-entry-time">
-                  <time dateTime={item.startAt}>{startLabel}</time>
-                  <span>{endLabel}</span>
-                </div>
-                <span className="dw-entry-marker" aria-hidden="true" />
-                <button
-                  type="button"
-                  className="dw-entry-title"
-                  onClick={() => onDetail(item)}
-                  aria-label={`日程详情：${item.title}`}
-                >
-                  <span>{item.title}</span>
-                  <small>{completed ? "已完成" : isTask ? "任务安排" : "日历事件"}</small>
-                </button>
-                {taskId && (
-                  <div className="dw-entry-actions">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => onEdit(taskId)}
-                      aria-label={`任务详情：${item.title}`}
-                      title="任务详情"
-                    >
-                      <ListTodo aria-hidden="true" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      disabled={saving || completed}
-                      onClick={() => onComplete(taskId)}
-                      aria-label={completed ? `${item.title}已完成` : `完成任务：${item.title}`}
-                      title={completed ? "已完成" : "完成任务"}
-                    >
-                      {saving ? (
-                        <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                      ) : completed ? (
-                        <Check aria-hidden="true" />
-                      ) : (
-                        <Circle aria-hidden="true" />
-                      )}
-                    </Button>
+          {home && items.length > 0 ? (
+            <button type="button" className="timeline-add" onClick={onAdd}>
+              <Plus size={15} /> 添加日程
+            </button>
+          ) : (
+            <span className="dw-quiet-count">{items.length} 项</span>
+          )}
+        </header>
+        {!home && overview && items.length > 0 && (
+          <DayBand ranges={ranges} dayStart={start} dayEnd={end} now={now} onDetail={onDetail} />
+        )}
+        {!home && overview && highlighted && (
+          <button type="button" className="dw-next-item" onClick={() => onDetail(highlighted)}>
+            <span className="dw-next-label">{live ? "正在进行" : "接下来"}</span>
+            <span className="min-w-0 flex-1 truncate text-left font-medium">{highlighted.title}</span>
+            <time dateTime={highlighted.startAt}>{timeFormat.format(Date.parse(highlighted.startAt))}</time>
+            <ChevronRight size={16} aria-hidden="true" />
+          </button>
+        )}
+        {home && items.length === 0 ? (
+          <div className="timeline-empty">
+            <CalendarDays size={23} aria-hidden="true" />
+            <p>排好时间的任务和日程会显示在这里。</p>
+            <Link href="/tasks">
+              从任务清单安排 <ChevronRight size={15} />
+            </Link>
+          </div>
+        ) : items.length === 0 ? (
+          <div className="dw-agenda-empty">
+            <CalendarDays size={24} strokeWidth={1.5} aria-hidden="true" />
+            <div>
+              <p>这一天还没有安排</p>
+              <span>
+                可以新建固定事件，或
+                <Link className="dw-empty-task-link" href="/tasks">
+                  从任务清单安排
+                </Link>
+                。
+              </span>
+            </div>
+            <Button type="button" variant="secondary" size="sm" onClick={onAdd}>
+              <Plus aria-hidden="true" />
+              新建日历事件
+            </Button>
+          </div>
+        ) : (
+          <ul className="dw-agenda-list">
+            {ranges.map(({ item, startLabel, endLabel }) => {
+              const isTask = item.type === "task_block";
+              const taskId = item.taskId;
+              const completed = item.taskStatus === "completed";
+              const saving = !!taskId && pendingTaskIds.has(taskId);
+              return (
+                <li key={item.id} className="dw-agenda-entry" data-kind={item.type} data-completed={completed}>
+                  <div className="dw-entry-time">
+                    <time dateTime={item.startAt}>{startLabel}</time>
+                    <span>{endLabel}</span>
                   </div>
-                )}
-                {!isTask && <ChevronRight className="mr-2 text-[var(--dw-muted)]" size={16} aria-hidden="true" />}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </section>
+                  <span className="dw-entry-marker" aria-hidden="true" />
+                  <button
+                    type="button"
+                    className="dw-entry-title"
+                    onClick={() => onDetail(item)}
+                    aria-label={`日程详情：${item.title}`}
+                  >
+                    <span>{item.title}</span>
+                    <small>{completed ? "已完成" : isTask ? "任务安排" : "日历事件"}</small>
+                  </button>
+                  {taskId && (
+                    <div className="dw-entry-actions">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => onEdit(taskId)}
+                        aria-label={`任务详情：${item.title}`}
+                        title="任务详情"
+                      >
+                        <ListTodo aria-hidden="true" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        disabled={saving || completed}
+                        onClick={() => onComplete(taskId)}
+                        aria-label={completed ? `${item.title}已完成` : `完成任务：${item.title}`}
+                        title={completed ? "已完成" : "完成任务"}
+                      >
+                        {saving ? (
+                          <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                        ) : completed ? (
+                          <Check aria-hidden="true" />
+                        ) : (
+                          <Circle aria-hidden="true" />
+                        )}
+                      </Button>
+                    </div>
+                  )}
+                  {!isTask && <ChevronRight className="mr-2 text-[var(--dw-muted)]" size={16} aria-hidden="true" />}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </>
   );
 }

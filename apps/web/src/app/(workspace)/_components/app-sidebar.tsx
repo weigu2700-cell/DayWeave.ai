@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, LayoutGrid, ListChecks, UsersRound, Wallet } from "lucide-react";
+import { CalendarDays, Sun, ListChecks, UsersRound, Wallet } from "lucide-react";
 
 const links = [
-  { path: "/home", title: "我的一天", Icon: LayoutGrid },
+  { path: "/home", title: "我的一天", Icon: Sun },
   { path: "/tasks", title: "全部任务", Icon: ListChecks },
   { path: "/calendar", title: "日历", Icon: CalendarDays },
   { path: "/family", title: "家庭", Icon: UsersRound },
@@ -20,6 +20,8 @@ export default function AppSidebar() {
       <ul className="dw-rail-nav-list">
         {links.map(({ path, title, Icon }) => (
           <li key={path}>
+            {path === "/home" && <p className="rail-group-label">个人计划</p>}
+            {path === "/family" && <p className="rail-group-label">生活探索</p>}
             <Link
               href={path}
               aria-label={title}
