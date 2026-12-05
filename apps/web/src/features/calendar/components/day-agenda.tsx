@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CalendarDays, Check, ChevronRight, Circle, ListTodo, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -142,7 +143,7 @@ export default function DayAgenda({
         </div>
         <span className="dw-quiet-count">{items.length} 项</span>
       </header>
-      {overview && <DayBand items={items} dayStart={start} dayEnd={end} now={now} onDetail={onDetail} />}
+      {overview && items.length > 0 && <DayBand items={items} dayStart={start} dayEnd={end} now={now} onDetail={onDetail} />}
       {overview && highlighted && (
         <button type="button" className="dw-next-item" onClick={() => onDetail(highlighted)}>
           <span className="dw-next-label">{live ? "正在进行" : "接下来"}</span>
@@ -156,11 +157,11 @@ export default function DayAgenda({
           <CalendarDays size={24} strokeWidth={1.5} aria-hidden="true" />
           <div>
             <p>这一天还没有安排</p>
-            <span>新建事件，或给待安排的任务留一段时间。</span>
+            <span>可以新建固定事件，或<Link className="dw-empty-task-link" href="/tasks">从任务清单安排</Link>。</span>
           </div>
           <Button type="button" variant="secondary" size="sm" onClick={onAdd}>
             <Plus aria-hidden="true" />
-            添加到这一天
+            新建日历事件
           </Button>
         </div>
       ) : (

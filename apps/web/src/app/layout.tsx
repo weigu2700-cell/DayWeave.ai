@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "./monochrome-tones.css";
+import "./planner-theme.css";
 import "@dayweave/ui/glass.css";
 import { Toaster } from "@/components/ui/sonner";
 import { WorkspaceThemeProvider } from "@/providers/workspace-theme";

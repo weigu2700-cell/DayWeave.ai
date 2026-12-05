@@ -1,0 +1,19 @@
+:root {
+  --planner-paper: #faf8f1;
+  --planner-ink: #272839;
+  --planner-secondary: #5e606d;
+  --planner-line: #d8d6cd;
+  --planner-brand: #303f78;
+  --planner-on-brand: #fffefa;
+  --planner-orange: #c25b32;
+  --planner-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+}
+.dark {
+  --planner-paper: #1c1e29;
+  --planner-ink: #f0eee5;
+  --planner-secondary: #bdbecc;
+  --planner-line: #444655;
+  --planner-brand: #b3bff4;
+  --planner-on-brand: #1c2444;
+  --planner-orange: #f39971;
+}

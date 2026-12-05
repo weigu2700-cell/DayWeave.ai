@@ -43,8 +43,8 @@
 .dw-today-attention-empty { margin-block: 28px; color: var(--dw-muted); font-size: 14px; line-height: 1.6; }
 .dw-today-due-list { margin-top: 18px; border-top: 1px solid var(--dw-line); }
 .dw-today-due-list li { border-bottom: 1px solid var(--dw-line); }
-.dw-today-due-list button { display: grid; gap: 5px; width: 100%; min-height: 64px; padding: 12px 2px; text-align: left; }
-.dw-today-due-list button:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.dw-today-due-list .dw-due-details { display: grid; gap: 5px; width: 100%; min-height: 64px; padding: 12px 2px; text-align: left; }
+.dw-today-due-list .dw-due-details:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .dw-today-due-list span { overflow-wrap: anywhere; color: var(--dw-ink); font-size: 14px; font-weight: 600; }
 .dw-today-due-list small { color: var(--dw-muted); font-size: 12px; }
 .dw-today-attention-link { align-self: start; margin-top: auto; padding-top: 20px; }

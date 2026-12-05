@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
 import "@/features/marketing/product.css";
-import "@/features/marketing/product-redesign.css";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (

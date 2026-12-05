@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowRight } from "lucide-react";
+import "./login.css";
 import { Input } from "@/components/ui/input";
 import { login } from "@/features/auth/api/auth-api";
 import { requestErrorMessage } from "@/lib/api/errors";
@@ -35,17 +36,17 @@ export default function LoginView() {
   }
 
   return (
-    <main className="flex min-h-dvh w-full items-center justify-center bg-muted p-6">
-      <Card className="w-full max-w-md gap-8 rounded-3xl border-border bg-background p-8 shadow-none sm:p-10">
-        <CardHeader className="gap-3 p-0">
-          <Link href="/" className="mb-5 inline-flex w-fit items-center gap-3 text-base font-semibold" aria-label="有谱首页">
-            <span className="grid size-10 place-items-center rounded-xl bg-foreground text-background"><BrandMark /></span>
-            有谱 <span className="text-sm font-normal text-muted-foreground">DayWeave</span>
-          </Link>
-          <CardTitle className="text-2xl font-semibold">登录有谱</CardTitle>
-          <CardDescription>使用邮箱和密码进入工作台。</CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
+    <main className="planner-login">
+      <div className="login-form-panel">
+        <Link href="/" className="login-brand" aria-label="有谱首页">
+          <span>
+            <BrandMark />
+          </span>
+          有谱 DayWeave
+        </Link>
+        <div className="login-form-wrap">
+          <h1>登录有谱</h1>
+          <p>使用邮箱和密码进入你的工作台。</p>
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <label className="flex flex-col gap-1.5 text-sm">
               邮箱
@@ -77,11 +78,12 @@ export default function LoginView() {
               </p>
             )}
             <Button type="submit" className="h-11 rounded-xl" disabled={pending}>
-              {pending ? "登录中…" : "登录"}
+              {pending ? "登录中…" : "登录"} <ArrowRight size={16} aria-hidden="true" />
             </Button>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
+      <div className="login-art" aria-hidden="true" />
     </main>
   );
 }

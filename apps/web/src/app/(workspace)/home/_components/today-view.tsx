@@ -1,33 +1,45 @@
 "use client";
 
-import { useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import WorkspaceAgenda from "../../_components/workspace-agenda";
 import { WorkspaceDateContext } from "../../_components/workspace-date";
 import DueTasks from "./due-tasks";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 
-const dateLabel = new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "long" });
+const monthLabel = new Intl.DateTimeFormat("zh-CN", { year: "numeric", month: "long" });
+const weekdayLabel = new Intl.DateTimeFormat("zh-CN", { weekday: "long" });
 
 export default function TodayView() {
-  const [today, setToday] = useState("");
+  const [day, setDay] = useState("");
   const setSelectedDate = useContext(WorkspaceDateContext);
-  useEffect(() => {
-    const timer = setTimeout(() => setToday(dateLabel.format(new Date())), 0);
-    return () => clearTimeout(timer);
-  }, []);
+  const selectDay = useCallback(
+    (value: string) => {
+      setDay(value);
+      setSelectedDate?.(value);
+    },
+    [setSelectedDate],
+  );
+  const date = day ? new Date(day + "T00:00:00") : null;
   return (
     <article className="dw-page dw-page-home">
-      <header className="dw-page-header dw-today-header max-[390px]:flex-wrap">
+      <header className="dw-page-header dw-today-header">
         <div>
-          <p className="dw-date-label">{today || " "}</p>
           <h1>我的一天</h1>
-          <p>先看清今天，再从眼前的一件事开始。</p>
+          <Link href="/calendar" className="dw-today-calendar-link">
+            查看完整日历 <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
         </div>
-        <Link href="/calendar" className="dw-today-calendar-link">查看日历 <ArrowRight size={16} aria-hidden="true" /></Link>
+        <time className="dw-date-stamp" dateTime={day || undefined}>
+          <span>
+            {date && monthLabel.format(date)}
+            <small>{date && weekdayLabel.format(date)}</small>
+          </span>
+          <strong>{day.slice(-2)}</strong>
+        </time>
       </header>
       <div className="dw-home-grid">
-        <WorkspaceAgenda onDateChange={setSelectedDate} home />
+        <WorkspaceAgenda onDateChange={selectDay} home />
         <DueTasks />
       </div>
     </article>

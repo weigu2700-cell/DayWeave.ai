@@ -34,6 +34,7 @@ export default function AppSidebar() {
               <span className="dw-rail-nav-label">
                 {title}
               </span>
+              {(path === "/family" || path === "/finance") && <small className="dw-nav-preview">预览</small>}
             </Link>
           </li>
         ))}

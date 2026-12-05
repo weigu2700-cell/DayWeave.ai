@@ -1,22 +1,22 @@
 /* White surfaces on a quiet canvas, with consistent island and control radii. */
 :is(.dw-workspace.dw-family, .dw-desktop-modal.dw-glass-dialog) {
   --background: #fff;
-  --foreground: #172328;
+  --foreground: var(--planner-ink);
   --card: #fff;
-  --card-foreground: #172328;
+  --card-foreground: var(--planner-ink);
   --popover: #fff;
-  --popover-foreground: #172328;
-  --primary: #225662;
+  --popover-foreground: var(--planner-ink);
+  --primary: var(--planner-brand);
   --primary-foreground: #fff;
   --secondary: #eef3f4;
   --secondary-foreground: #183a42;
-  --muted: #f2f5f5;
-  --muted-foreground: #465a60;
-  --accent: #e3eef0;
-  --accent-foreground: #173f49;
-  --border: #bfcdd0;
+  --muted: #f4f3ef;
+  --muted-foreground: var(--planner-secondary);
+  --accent: #e7e9f5;
+  --accent-foreground: #303c6c;
+  --border: var(--planner-line);
   --input: #819499;
-  --ring: #225662;
+  --ring: var(--planner-brand);
   --event-fill: #f9e8ce;
   --event-ink: #70420c;
   --task-fill: #dfeafb;
@@ -26,7 +26,7 @@
   --dw-primary: var(--primary);
   --dw-ink: var(--foreground);
   --dw-muted: var(--muted-foreground);
-  --dw-base: #f1f4f4;
+  --dw-base: var(--planner-paper);
   --dw-surface: var(--background);
   --dw-line: var(--border);
   --dw-focus: var(--ring);
@@ -36,43 +36,43 @@
   --dw-event-ink: var(--event-ink);
   --dw-task-fill: var(--task-fill);
   --dw-task-ink: var(--task-ink);
-  --dw-radius: 14px;
+  --dw-radius: 8px;
   --dw-control-radius: 8px;
   color-scheme: light;
 }
 
 .dark :is(.dw-workspace.dw-family, .dw-desktop-modal.dw-glass-dialog) {
-  --background: #181e20;
+  --background: #242632;
   --foreground: #edf3f3;
-  --card: #181e20;
+  --card: #242632;
   --card-foreground: #edf3f3;
   --popover: #222b2e;
   --popover-foreground: #edf3f3;
-  --primary: #a5d5dc;
+  --primary: var(--planner-brand);
   --primary-foreground: #102b30;
   --secondary: #2c3a3d;
   --secondary-foreground: #edf3f3;
   --muted: #263134;
   --muted-foreground: #c0cecf;
-  --accent: #34494d;
+  --accent: #363c53;
   --accent-foreground: #f1f7f7;
-  --border: #52666a;
+  --border: var(--planner-line);
   --input: #819599;
-  --ring: #a5d5dc;
+  --ring: var(--planner-brand);
   --event-fill: #493624;
   --event-ink: #ffddb1;
   --task-fill: #263c5a;
   --task-ink: #d1e1ff;
   --attention-fill: #493b22;
   --attention-ink: #f9d89b;
-  --dw-base: #101618;
+  --dw-base: var(--planner-paper);
   color-scheme: dark;
 }
 
-.dw-workspace.dw-desktop { gap: 10px; padding: 10px; }
-.dw-workspace .dw-rail { border: 1px solid var(--dw-line); border-radius: var(--dw-radius); }
-.dw-workspace .dw-workspace-body, .dw-workspace .dw-workspace-columns { gap: 10px; }
-.dw-workspace .dw-app-header { border: 1px solid var(--dw-line); border-radius: var(--dw-radius); }
+.dw-workspace.dw-desktop { gap: 0; padding: 0; }
+.dw-workspace .dw-rail { border: 0; border-radius: 0; }
+.dw-workspace .dw-workspace-body, .dw-workspace .dw-workspace-columns { gap: 0; }
+.dw-workspace .dw-app-header { border: 0; border-bottom: 1px solid var(--dw-line); border-radius: 0; }
 .dw-workspace .dw-agent-panel { border: 1px solid var(--dw-line); border-radius: var(--dw-radius); }
 .dw-workspace.dw-desktop :is(.dw-glass-panel, .dw-glass-surface),
 .dw-workspace .dw-demo-card,
@@ -108,3 +108,70 @@
   .dw-chat-drawer.dw-desktop-modal.dw-glass-dialog { width: 100%; border-radius: 0; }
   .dw-chat-drawer .dw-chat-compact { padding: 18px 16px max(16px, env(safe-area-inset-bottom)); }
 }
+
+.dw-workspace .dw-rail {
+  --dw-ink: #fffdf7;
+  --dw-muted: #d0d5ec;
+  --dw-action-soft: #394470;
+  --dw-selected: #46527d;
+  --accent-foreground: #fff;
+  --foreground: #fffdf7;
+  --muted-foreground: #d0d5ec;
+  --primary: #d6deff;
+  background: #283257;
+  color: var(--dw-ink);
+}
+.dw-workspace .dw-rail .dw-brand { margin-bottom: 42px; }
+.dw-workspace .dw-rail .dw-brand-mark { background: #f2efdf; color: #303d68; }
+.dw-workspace .dw-rail .dw-brand small { color: var(--dw-muted); }
+.dw-workspace .dw-rail .dw-rail-nav a { min-height: 43px; }
+.dw-workspace .dw-rail .dw-rail-footer { border-color: #4b5578; }
+.dw-workspace .dw-rail-nav a { gap: 10px; }
+.dw-workspace .dw-rail-nav a:hover { color: var(--dw-ink); }
+.dw-workspace .dw-rail-nav li:nth-child(4) { margin-top: 18px; padding-top: 15px; border-top: 1px solid #4b5578; }
+.dw-nav-preview { margin-left: auto; font-size: 10px; color: var(--dw-muted); }
+.dw-rail-collapsed .dw-nav-preview, .dw-mobile-nav .dw-nav-preview { display: none; }
+.dw-workspace .dw-app-header { background: var(--planner-paper); padding-inline: clamp(18px, 3vw, 48px); }
+.dw-workspace .dw-page, .dw-workspace-home .dw-page.dw-page-home {
+  max-width: 1380px;
+  padding: clamp(24px, 3vw, 48px);
+}
+.dw-workspace .dw-page-header h1 {
+  font: 600 clamp(2rem,1.3rem + 2vw,3.5rem)/1.2 var(--planner-serif);
+  letter-spacing: -.045em;
+}
+.dw-workspace .dw-today-header { align-items: center; border-bottom: 1px solid var(--dw-line); padding: 4px 0 22px; margin-bottom: 26px; }
+.dw-today-calendar-link { font-size: 13px; }
+.dw-date-stamp { display: flex; align-items: center; gap: 15px; color: var(--planner-brand); }
+.dw-date-stamp > span { text-align: right; font-size: 13px; }
+.dw-date-stamp small { display: block; margin-top: 5px; color: var(--dw-muted); }
+.dw-date-stamp strong { font: 500 clamp(3rem,2rem + 3vw,5.5rem)/1 Georgia, serif; letter-spacing: -.07em; font-variant-numeric: lining-nums; }
+.dw-workspace.dw-workspace-home .dw-home-grid { flex: 0 0 auto; align-items: start; grid-template-rows: auto; gap: clamp(16px,2vw,32px); }
+.dw-workspace .dw-home-grid .dw-day-panel { padding-bottom: 12px; }
+.dw-workspace .dw-home-grid .dw-today-attention { background: var(--dw-action-soft); border-top: 3px solid var(--planner-orange); }
+.dw-workspace .dw-today-attention-header { align-items: center; color: var(--attention-ink); }
+.dw-workspace .dw-today-attention-header h2 { margin: 0; }
+.dw-workspace .dw-home-grid .dw-day-panel .dw-island-header { padding: 22px 20px 18px; }
+.dw-workspace .dw-island-header h2 { font-size: 19px; }
+@media (max-width: 760px) {
+  .dw-workspace .dw-mobile-nav .dw-rail-nav li:nth-child(4) { margin: 0; border: 0; padding: 0; }
+  .dw-workspace .dw-mobile-bar { padding: 12px 16px; }
+  .dw-workspace .dw-mobile-bar .dw-brand { margin: 0; }
+  .dw-workspace .dw-app-header { margin: 0; border-radius: 0; border-inline: 0; }
+  .dw-workspace .dw-page, .dw-workspace-home .dw-page.dw-page-home { padding: 22px 16px; }
+  .dw-workspace .dw-today-header { padding-bottom: 12px; margin-bottom: 16px; }
+  .dw-date-stamp { gap: 8px; }
+}
+.dw-empty-task-link { color: var(--dw-primary); text-decoration: underline; text-underline-offset: 3px; }
+.dw-unscheduled { padding-top: 18px; border-top: 1px solid var(--dw-line); }
+.dw-unscheduled h2, .dw-unscheduled li { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.dw-unscheduled h2 { margin-bottom: 8px; font-size: 16px; font-weight: 650; }
+.dw-unscheduled small { color: var(--dw-muted); font-size: 12px; font-weight: 400; }
+.dw-unscheduled li { padding-block: 10px; }
+.dw-unscheduled li + li { border-top: 1px solid var(--dw-line); }
+.dw-unscheduled li > div { display: grid; gap: 3px; overflow-wrap: anywhere; }
+.dw-unscheduled strong { font-size: 14px; font-weight: 550; }
+
+.dw-today-due-list li { display: flex; gap: 10px; align-items: center; }
+.dw-today-due-list .dw-due-details { min-width: 0; }
+.dw-today-due-list small[data-overdue="true"] { color: var(--event-ink); }
