@@ -1,6 +1,7 @@
+import logging
 from collections.abc import Callable
 from contextlib import AbstractAsyncContextManager
-from typing import Sequence
+from typing import Literal, Sequence
 from uuid import UUID, uuid4
 
 from app.agent.context.execution_context import ExecutionContext
@@ -17,6 +18,34 @@ from app.modules.assistant.tools.create_tasks import CreateTasksExecution, build
 _MAX_ROUNDS = 3
 _MAX_TOOL_CALLS = 2
 
+logger = logging.getLogger(__name__)
+
+
+def describe_business_outcome(
+    execution: CreateTasksExecution,
+) -> tuple[Literal["not_attempted", "reported", "unknown"], dict[str, object] | None]:
+    """仅根据执行对象推断业务结果，不重新调用 Agent 或工具。"""
+    if execution.result is None:
+        if execution.request is None:
+            return "not_attempted", None
+        return "unknown", None
+
+    try:
+        business_result = serialize_result(execution.result)
+    except Exception:
+        logger.exception(
+            "业务结果序列化失败，run_id=%s",
+            execution.run_id,
+        )
+        return "unknown", None
+
+    business_state: Literal["not_attempted", "reported", "unknown"] = (
+        "unknown"
+        if execution.result.status == "unknown"
+        else "reported"
+    )
+    return business_state, business_result
+
 
 async def run_assistant(
         data: AgentRunRequest,
@@ -28,12 +57,21 @@ async def run_assistant(
         ],
         *,
         run_id: UUID | None = None,
+        execution: CreateTasksExecution | None = None,
         conversation_history: Sequence[LLMMessage] = ()
 ) -> AgentRunResponse:
 
-    execution = CreateTasksExecution(
-        run_id=run_id if run_id is not None else uuid4(),
-    )
+    if (
+        execution is not None
+        and run_id is not None
+        and execution.run_id != run_id
+    ):
+        raise ValueError("execution.run_id 与 run_id 不一致")
+
+    if execution is None:
+        execution = CreateTasksExecution(
+            run_id=run_id if run_id is not None else uuid4(),
+        )
 
     registry = ToolRegistry()
     registry.register_tool(
@@ -64,16 +102,7 @@ async def run_assistant(
         max_tool_calls=_MAX_TOOL_CALLS,
     )
 
-    if execution.result is None:
-        business_state = "unknown" if execution.request is not None else "not_attempted"
-        business_result = None
-    else:
-        business_state = (
-            "unknown"
-            if execution.result.status == "unknown"
-            else "reported"
-        )
-        business_result = serialize_result(execution.result)
+    business_state, business_result = describe_business_outcome(execution)
 
     return AgentRunResponse(
         run_id=execution.run_id,

@@ -27,6 +27,7 @@ from app.modules.assistant.application.service.conversation_run_service import (
     run_conversation_assistant,
 )
 from app.modules.assistant.schema.schemas import AgentRunRequest
+from app.modules.assistant.tools.create_tasks import CreateTasksExecution
 from app.modules.conversations.application.models import (
     BeginRunResult,
     FinishRunRequest,
@@ -481,7 +482,7 @@ async def test_load_history_failure_saves_failed_without_calling_gateway():
     assert gateway.requests == []
     assert response.status == AgentRunStatus.FAILED
     assert response.stop_reason == AgentStopReason.INTERNAL_ERROR
-    assert response.text is None
+    assert response.text == "暂时无法处理你的请求，请稍后重试。"
     finish_request = factory.services[-1].finish_calls[0][1]
     assert finish_request.run_status == "failed"
     assert finish_request.stop_reason == "internal_error"
@@ -553,3 +554,192 @@ async def test_finish_run_failure_does_not_return_success_response():
         await run_orchestration(factory=factory, gateway=gateway)
 
     assert factory.services[-1].finish_calls
+
+
+# ---------------------------------------------------------------------------
+# D.5.2：run_assistant 抛错时按执行对象还原业务结果
+# ---------------------------------------------------------------------------
+
+
+def make_business_result(
+    *,
+    status: str = "completed",
+    state: str = "created",
+) -> CreateTasksAndScheduleResult:
+    command = CreateTaskCommand(
+        data=TaskCreate(title="学习 Python", estimated_minutes=120),
+        idempotency_key=uuid4(),
+        request_hash="test-hash",
+    )
+    return CreateTasksAndScheduleResult(
+        status=status,
+        creations=(
+            TaskCreationOutcome(
+                command=command,
+                task_id=uuid4(),
+                state=state,
+            ),
+        ),
+        scheduling_state="succeeded",
+    )
+
+
+def install_failing_run_assistant(
+    monkeypatch,
+    *,
+    with_request: bool = False,
+    result: CreateTasksAndScheduleResult | None = None,
+) -> dict:
+    calls: dict = {}
+
+    async def fake(data, user_id, gateway, use_case_factory, **kwargs):
+        calls["execution"] = kwargs["execution"]
+        calls["conversation_history"] = kwargs["conversation_history"]
+        target = kwargs["execution"]
+        if with_request:
+            target.request = CreateTasksAndScheduleRequest(
+                user_id=user_id,
+                commands=(),
+            )
+        if result is not None:
+            target.result = result
+        raise RuntimeError("agent crashed")
+
+    monkeypatch.setattr(conversation_run_service, "run_assistant", fake)
+    return calls
+
+
+@pytest.mark.asyncio
+async def test_pre_execution_exception_is_not_attempted(monkeypatch):
+    execution = make_execution()
+    factory = ConversationServiceFactory(execution=execution)
+    gateway = RecordingGateway(text_reply())
+    calls = install_failing_run_assistant(monkeypatch)
+
+    response = await run_orchestration(factory=factory, gateway=gateway)
+
+    assert response.status == AgentRunStatus.FAILED
+    assert response.stop_reason == AgentStopReason.INTERNAL_ERROR
+    assert response.business_state == "not_attempted"
+    assert response.business_result is None
+    assert isinstance(calls["execution"], CreateTasksExecution)
+    assert calls["execution"].run_id == execution.run_id
+    assert calls["conversation_history"] == []
+    assert gateway.requests == []
+    finish_request = factory.services[-1].finish_calls[0][1]
+    assert finish_request.business_state == "not_attempted"
+
+
+@pytest.mark.asyncio
+async def test_request_started_without_result_is_unknown(monkeypatch):
+    factory = ConversationServiceFactory(execution=make_execution())
+    gateway = RecordingGateway(text_reply())
+    install_failing_run_assistant(monkeypatch, with_request=True)
+
+    response = await run_orchestration(factory=factory, gateway=gateway)
+
+    assert response.business_state == "unknown"
+    assert response.business_result is None
+    finish_request = factory.services[-1].finish_calls[0][1]
+    assert finish_request.business_state == "unknown"
+    assert finish_request.business_result is None
+
+
+@pytest.mark.asyncio
+async def test_exception_after_business_success_keeps_reported_result(monkeypatch):
+    factory = ConversationServiceFactory(execution=make_execution())
+    gateway = RecordingGateway(text_reply())
+    install_failing_run_assistant(
+        monkeypatch,
+        with_request=True,
+        result=make_business_result(),
+    )
+
+    response = await run_orchestration(factory=factory, gateway=gateway)
+
+    assert response.status == AgentRunStatus.FAILED
+    assert response.business_state == "reported"
+    assert response.business_result["creations"][0]["state"] == "created"
+    finish_request = factory.services[-1].finish_calls[0][1]
+    assert finish_request.run_status == "failed"
+    assert finish_request.business_state == "reported"
+    assert finish_request.business_result == response.business_result
+
+
+@pytest.mark.asyncio
+async def test_partially_unknown_result_keeps_known_data(monkeypatch):
+    factory = ConversationServiceFactory(execution=make_execution())
+    gateway = RecordingGateway(text_reply())
+    install_failing_run_assistant(
+        monkeypatch,
+        with_request=True,
+        result=make_business_result(status="unknown", state="unknown"),
+    )
+
+    response = await run_orchestration(factory=factory, gateway=gateway)
+
+    assert response.status == AgentRunStatus.FAILED
+    assert response.business_state == "unknown"
+    assert response.business_result["status"] == "unknown"
+    assert response.business_result["creations"][0]["title"] == "学习 Python"
+    assert response.business_result["creations"][0]["state"] == "unknown"
+    assert response.business_result["creations"][0]["task_id"] is not None
+
+
+@pytest.mark.asyncio
+async def test_serialization_failure_reports_unknown_not_attempted(monkeypatch):
+    from app.modules.assistant.application.service import run_service
+
+    def broken_serialize(result):
+        raise RuntimeError("serialize broken")
+
+    monkeypatch.setattr(run_service, "serialize_result", broken_serialize)
+    factory = ConversationServiceFactory(execution=make_execution())
+    gateway = RecordingGateway(text_reply())
+    install_failing_run_assistant(
+        monkeypatch,
+        with_request=True,
+        result=make_business_result(),
+    )
+
+    response = await run_orchestration(factory=factory, gateway=gateway)
+
+    assert response.status == AgentRunStatus.FAILED
+    assert response.business_state == "unknown"
+    assert response.business_result is None
+    finish_request = factory.services[-1].finish_calls[0][1]
+    assert finish_request.business_state == "unknown"
+
+
+@pytest.mark.asyncio
+async def test_exception_cleanup_does_not_repeat_agent_or_tools(monkeypatch):
+    from app.modules.assistant.application.service import run_service
+
+    real_run_assistant = run_service.run_assistant
+
+    async def raising_wrapper(*args, **kwargs):
+        await real_run_assistant(*args, **kwargs)
+        raise RuntimeError("post-run crash")
+
+    monkeypatch.setattr(conversation_run_service, "run_assistant", raising_wrapper)
+
+    execution = make_execution()
+    factory = ConversationServiceFactory(execution=execution)
+    gateway = RecordingGateway(tool_call(), text_reply("已安排"))
+    use_case_factory = RecordingUseCaseFactory()
+
+    response = await run_orchestration(
+        factory=factory,
+        gateway=gateway,
+        use_case_factory=use_case_factory,
+    )
+
+    # 异常收尾只读取执行对象，不重新调用 Agent，也不重新执行工具
+    assert len(gateway.requests) == 2
+    assert len(use_case_factory.requests) == 1
+    assert use_case_factory.requests[0].commands[0].idempotency_key == uuid5(
+        execution.run_id, "create_tasks:0"
+    )
+    assert response.status == AgentRunStatus.FAILED
+    assert response.business_state == "reported"
+    assert response.business_result is not None

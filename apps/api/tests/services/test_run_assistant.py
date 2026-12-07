@@ -21,6 +21,7 @@ from app.agent.protocol import LLMFunctionCall, LLMMessage, LLMRequest, LLMRespo
 from app.agent.runtime.models import AgentRunStatus, AgentStopReason
 from app.modules.assistant.application.service.run_service import run_assistant
 from app.modules.assistant.schema.schemas import AgentRunRequest
+from app.modules.assistant.tools.create_tasks import CreateTasksExecution
 from app.modules.planning.schema.create_tasks_models import (
     CreateTaskCommand,
     CreateTasksAndScheduleRequest,
@@ -265,3 +266,82 @@ async def test_no_conversation_history_keeps_default_behavior():
     assert gateway.requests[0].conversation_history == []
     assert response.text == "已完成"
     assert response.business_state == "not_attempted"
+
+
+# ---------------------------------------------------------------------------
+# D.5.2：外部传入 execution
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_external_execution_is_updated_by_tool_handler():
+    run_id = uuid4()
+    execution = CreateTasksExecution(run_id=run_id)
+    gateway = RecordingGateway(tool_call(), text_reply())
+    factory = RecordingUseCaseFactory()
+
+    response = await run_assistant(
+        make_request(), USER_ID, gateway, factory,
+        execution=execution,
+    )
+
+    # 工具 Handler 就地更新调用方提供的对象，没有重新创建执行对象
+    assert response.run_id == run_id
+    assert execution.request is factory.requests[0]
+    assert execution.result is not None
+    assert execution.request.commands[0].idempotency_key == uuid5(
+        run_id, "create_tasks:0"
+    )
+    assert response.business_state == "reported"
+
+
+@pytest.mark.asyncio
+async def test_matching_run_id_and_execution_are_accepted():
+    run_id = uuid4()
+    execution = CreateTasksExecution(run_id=run_id)
+    gateway = RecordingGateway(tool_call(), text_reply())
+
+    response = await run_assistant(
+        make_request(), USER_ID, gateway, RecordingUseCaseFactory(),
+        run_id=run_id,
+        execution=execution,
+    )
+
+    assert response.run_id == run_id
+    assert execution.request is not None
+    assert execution.result is not None
+
+
+@pytest.mark.asyncio
+async def test_conflicting_run_id_and_execution_raise_value_error():
+    execution = CreateTasksExecution(run_id=uuid4())
+    gateway = RecordingGateway(text_reply())
+
+    with pytest.raises(ValueError, match="不一致"):
+        await run_assistant(
+            make_request(), USER_ID, gateway, RecordingUseCaseFactory(),
+            run_id=uuid4(),
+            execution=execution,
+        )
+
+    assert gateway.requests == []
+    assert execution.request is None
+    assert execution.result is None
+
+
+@pytest.mark.asyncio
+async def test_serialization_failure_reports_unknown_not_attempted(monkeypatch):
+    from app.modules.assistant.application.service import run_service
+
+    def broken_serialize(result):
+        raise RuntimeError("serialize broken")
+
+    monkeypatch.setattr(run_service, "serialize_result", broken_serialize)
+    gateway = RecordingGateway(tool_call(), text_reply())
+
+    response = await run_assistant(
+        make_request(), USER_ID, gateway, RecordingUseCaseFactory()
+    )
+
+    assert response.business_state == "unknown"
+    assert response.business_result is None

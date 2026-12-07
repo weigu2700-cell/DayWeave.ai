@@ -9,8 +9,12 @@ from app.modules.assistant.application.context_builder import (
     build_conversation_history,
     select_complete_turns,
 )
-from app.modules.assistant.application.service.run_service import run_assistant
+from app.modules.assistant.application.service.run_service import (
+    describe_business_outcome,
+    run_assistant,
+)
 from app.modules.assistant.schema.schemas import AgentRunRequest, AgentRunResponse
+from app.modules.assistant.tools.create_tasks import CreateTasksExecution
 from app.modules.conversations.application.conversation_protocol import (
     ConversationProtocol,
 )
@@ -76,14 +80,32 @@ async def run_conversation_assistant(
             business_result=None,
         )
     else:
-        response = await run_assistant(
-            data,
-            user_id,
-            gateway,
-            use_case_factory,
+        # 本次 Run 专用的业务执行对象，工具 Handler 会就地更新它。
+        create_tasks_execution = CreateTasksExecution(
             run_id=execution.run_id,
-            conversation_history=conversation_history,
         )
+        try:
+            response = await run_assistant(
+                data,
+                user_id,
+                gateway,
+                use_case_factory,
+                execution=create_tasks_execution,
+                conversation_history=conversation_history,
+            )
+        except Exception:
+            logger.exception("Agent 运行失败，run_id=%s", execution.run_id)
+            business_state, business_result = describe_business_outcome(
+                create_tasks_execution
+            )
+            response = AgentRunResponse(
+                run_id=execution.run_id,
+                status=AgentRunStatus.FAILED,
+                stop_reason=AgentStopReason.INTERNAL_ERROR,
+                text=None,
+                business_state=business_state,
+                business_result=business_result,
+            )
 
     finish_request = FinishRunRequest(
         content=response.text,

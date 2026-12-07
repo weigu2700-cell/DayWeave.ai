@@ -72,10 +72,12 @@ def build_planning_service(session: AsyncSession) -> PlanningService:
         blocks=TaskTimeBlockRepository(session),
     )
 
+
 def build_conversation_service(session: AsyncSession) -> ConversationService:
     return ConversationService(
         session,
     )
+
 
 def build_agenda_service(session: AsyncSession) -> AgendaService:
     return AgendaService(AgendaRepository(session))
