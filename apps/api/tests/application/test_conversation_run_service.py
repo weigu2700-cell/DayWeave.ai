@@ -796,9 +796,10 @@ async def test_cancellation_during_history_read_is_not_attempted():
 
     assert gateway.requests == []
     finish_request = factory.services[-1].finish_calls[0][1]
-    assert finish_request.run_status == "failed"
+    assert finish_request.run_status == "stopped"
+    assert finish_request.stop_reason == "run_cancelled"
     assert finish_request.business_state == "not_attempted"
-    assert finish_request.content == "暂时无法处理你的请求，请稍后重试。"
+    assert finish_request.content is None
 
 
 @pytest.mark.asyncio
@@ -817,6 +818,8 @@ async def test_cancellation_on_first_inference_is_not_attempted():
     assert len(gateway.requests) == 1
     assert use_case_factory.requests == []
     finish_request = factory.services[-1].finish_calls[0][1]
+    assert finish_request.run_status == "stopped"
+    assert finish_request.stop_reason == "run_cancelled"
     assert finish_request.business_state == "not_attempted"
     assert finish_request.business_result is None
 
@@ -837,7 +840,8 @@ async def test_cancellation_during_business_request_is_unknown():
     assert len(gateway.requests) == 1
     assert len(use_case_factory.requests) == 1
     finish_request = factory.services[-1].finish_calls[0][1]
-    assert finish_request.run_status == "failed"
+    assert finish_request.run_status == "stopped"
+    assert finish_request.stop_reason == "run_cancelled"
     assert finish_request.business_state == "unknown"
     assert finish_request.business_result is None
 
@@ -862,7 +866,8 @@ async def test_cancellation_after_business_success_keeps_reported_result():
         execution.run_id, "create_tasks:0"
     )
     finish_request = factory.services[-1].finish_calls[0][1]
-    assert finish_request.run_status == "failed"
+    assert finish_request.run_status == "stopped"
+    assert finish_request.stop_reason == "run_cancelled"
     assert finish_request.business_state == "reported"
     assert finish_request.business_result["creations"][0]["state"] == "created"
 
@@ -893,7 +898,67 @@ async def test_cancellation_still_propagates_when_cleanup_fails():
 
 
 @pytest.mark.asyncio
-async def test_normal_finish_failure_does_not_rerun_agent():
+async def test_task_cancel_finishes_run_and_propagates_cancellation():
+    started = asyncio.Event()
+    factory = ConversationServiceFactory(execution=make_execution())
+
+    class WaitingGateway:
+        async def generate(self, request: LLMRequest) -> LLMResponse:
+            started.set()
+            await asyncio.Event().wait()
+            raise AssertionError("已取消的请求不应返回")
+
+    task = asyncio.create_task(run_orchestration(factory=factory, gateway=WaitingGateway()))
+    try:
+        await asyncio.wait_for(started.wait(), timeout=1)
+        task.cancel("用户取消")
+        with pytest.raises(asyncio.CancelledError, match="用户取消"):
+            await task
+    finally:
+        if not task.done():
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+
+    assert task.cancelled()
+    finish_request = factory.services[-1].finish_calls[0][1]
+    assert (finish_request.run_status, finish_request.stop_reason) == (
+        "stopped", "run_cancelled"
+    )
+    assert finish_request.business_state == "not_attempted"
+
+
+@pytest.mark.asyncio
+async def test_cancellation_cleanup_timeout_propagates_original_cancellation(
+    monkeypatch, caplog,
+):
+    execution = make_execution()
+    factory = ConversationServiceFactory(execution=execution)
+    cleanup_cancelled = asyncio.Event()
+
+    async def blocked_finish(self, *, execution, request):
+        self.finish_calls.append((execution, request))
+        try:
+            await asyncio.Event().wait()
+        finally:
+            cleanup_cancelled.set()
+
+    monkeypatch.setattr(FakeConversationService, "finish_run", blocked_finish)
+    monkeypatch.setattr(conversation_run_service, "_CANCELLATION_CLEANUP_TIMEOUT_SECONDS", 0.01)
+
+    with pytest.raises(asyncio.CancelledError):
+        await asyncio.wait_for(
+            run_orchestration(factory=factory, gateway=CancellingGateway(cancel_at=1)),
+            timeout=1,
+        )
+
+    assert cleanup_cancelled.is_set()
+    assert len(factory.services[-1].finish_calls) == 1
+    assert "取消收尾失败" in caplog.text
+    assert str(execution.run_id) in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_normal_finish_failure_does_not_rerun_agent(caplog):
     factory = ConversationServiceFactory(
         execution=make_execution(),
         finish_error=RuntimeError("persist failed"),
@@ -911,3 +976,5 @@ async def test_normal_finish_failure_does_not_rerun_agent():
     assert len(gateway.requests) == 2
     assert len(use_case_factory.requests) == 1
     assert len(factory.services[-1].finish_calls) == 1
+    assert "运行收尾失败" in caplog.text
+    assert str(factory.execution.run_id) in caplog.text

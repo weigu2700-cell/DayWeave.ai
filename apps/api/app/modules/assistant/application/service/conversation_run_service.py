@@ -30,6 +30,7 @@ from app.modules.planning.application.service.create_tasks_and_schedule import (
 
 _MAX_HISTORY_MESSAGES = 40
 _MAX_HISTORY_TURNS = 10
+_CANCELLATION_CLEANUP_TIMEOUT_SECONDS = 5
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +49,21 @@ def _failed_response(
         status=AgentRunStatus.FAILED,
         stop_reason=AgentStopReason.INTERNAL_ERROR,
         text=text,
+        business_state=business_state,
+        business_result=business_result,
+    )
+
+
+def _cancelled_response(
+    run_id: UUID,
+    *,
+    business_state: Literal["not_attempted", "reported", "unknown"],
+    business_result: dict[str, object] | None = None,
+) -> AgentRunResponse:
+    return AgentRunResponse(
+        run_id=run_id,
+        status=AgentRunStatus.STOPPED,
+        stop_reason=AgentStopReason.RUN_CANCELLED,
         business_state=business_state,
         business_result=business_result,
     )
@@ -72,11 +88,12 @@ async def _finish_cancelled_run(
 ) -> None:
     """取消后尽力落库，不重新执行 Agent；收尾失败不能吞掉 CancelledError。"""
     try:
-        async with conversation_service_factory() as conversation_service:
-            await conversation_service.finish_run(
-                execution=execution,
-                request=_build_finish_request(response),
-            )
+        async with asyncio.timeout(_CANCELLATION_CLEANUP_TIMEOUT_SECONDS):
+            async with conversation_service_factory() as conversation_service:
+                await conversation_service.finish_run(
+                    execution=execution,
+                    request=_build_finish_request(response),
+                )
     except (Exception, asyncio.CancelledError):
         logger.exception("取消收尾失败，run_id=%s", execution.run_id)
 
@@ -120,10 +137,9 @@ async def run_conversation_assistant(
             "读取历史消息或构建上下文时被取消，run_id=%s",
             execution.run_id,
         )
-        response = _failed_response(
+        response = _cancelled_response(
             execution.run_id,
             business_state="not_attempted",
-            text=_HISTORY_FAILURE_TEXT,
         )
         await _finish_cancelled_run(
             conversation_service_factory, execution, response
@@ -158,7 +174,7 @@ async def run_conversation_assistant(
             business_state, business_result = describe_business_outcome(
                 create_tasks_execution
             )
-            response = _failed_response(
+            response = _cancelled_response(
                 execution.run_id,
                 business_state=business_state,
                 business_result=business_result,
@@ -180,10 +196,14 @@ async def run_conversation_assistant(
 
     finish_request = _build_finish_request(response)
 
-    async with conversation_service_factory() as conversation_service:
-        await conversation_service.finish_run(
-            execution=execution,
-            request=finish_request,
-        )
+    try:
+        async with conversation_service_factory() as conversation_service:
+            await conversation_service.finish_run(
+                execution=execution,
+                request=finish_request,
+            )
+    except Exception:
+        logger.exception("运行收尾失败，run_id=%s", execution.run_id)
+        raise
 
     return response
