@@ -1,4 +1,5 @@
 from app.modules.conversations.application.service.conversation_service import ConversationService
+from app.modules.conversations.application.service.message_service import MessageService
 from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 
@@ -77,6 +78,10 @@ def build_conversation_service(session: AsyncSession) -> ConversationService:
     return ConversationService(
         session,
     )
+
+
+def build_message_service(session: AsyncSession) -> MessageService:
+    return MessageService(session)
 
 
 def build_agenda_service(session: AsyncSession) -> AgendaService:

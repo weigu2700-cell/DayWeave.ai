@@ -13,12 +13,14 @@ from app.agent.gateway.protocol import LLMGateway
 from app.modules.planning.application.service.create_tasks_and_schedule import CreateTasksAndSchedule
 from app.bootstrap.composition import (
     build_create_tasks_and_schedule,
+    build_message_service,
     build_agenda_service,
     build_auth_service,
     build_planning_service,
     build_scheduling_service,
     build_task_service,
     open_create_tasks_and_schedule,
+    open_conversation_service,
 )
 from app.core.config import settings
 from app.infrastructure.rate_limit.fixed_window import FixedWindowRateLimiter
@@ -29,6 +31,8 @@ from app.modules.identity.application.auth_protocol import AuthOperations
 from app.modules.planning.application.planning_protocol import PlanningOperations
 from app.modules.planning.application.scheduling_protocol import SchedulingOperations
 from app.modules.tasks.application.task_protocol import TaskOperations
+from app.modules.conversations.application.conversation_protocol import ConversationProtocol
+from app.modules.conversations.application.message_protocol import MessageProtocol
 
 
 SessionDep = Annotated[AsyncSession, Depends(get_db)]
@@ -150,3 +154,18 @@ def get_assistant_use_case_factory() -> Callable[[], AbstractAsyncContextManager
 
 
 AssistantUseCaseFactoryDep = Annotated[Callable[[], AbstractAsyncContextManager[CreateTasksAndSchedule]], Depends(get_assistant_use_case_factory)]
+
+
+def get_conversation_service_factory() -> Callable[[], AbstractAsyncContextManager[ConversationProtocol]]:
+    return partial(open_conversation_service, SessionLocal)
+
+
+async def get_message_service(session: SessionDep) -> MessageProtocol:
+    return build_message_service(session)
+
+
+ConversationServiceFactoryDep = Annotated[
+    Callable[[], AbstractAsyncContextManager[ConversationProtocol]],
+    Depends(get_conversation_service_factory),
+]
+MessageDep = Annotated[MessageProtocol, Depends(get_message_service)]

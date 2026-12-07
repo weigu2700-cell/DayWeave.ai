@@ -34,6 +34,25 @@ test("生成类型覆盖关键 schema", () => {
   }
 });
 
+test("会话接口及旧 agent 接口都在契约中", () => {
+  const paths = [
+    ["/api/v1/conversations", "post"],
+    ["/api/v1/conversations", "get"],
+    ["/api/v1/conversations/{conversation_id}/messages", "get"],
+    ["/api/v1/conversations/{conversation_id}/runs", "post"],
+    ["/api/v1/agent/run", "post"],
+  ];
+  for (const [path, method] of paths) {
+    assert.ok(schema.paths[path]?.[method], `missing operation: ${method} ${path}`);
+    assert.ok(generated.includes(`"${path}"`), `missing generated path: ${path}`);
+  }
+  const run = schema.paths["/api/v1/conversations/{conversation_id}/runs"].post;
+  for (const code of ["200", "401", "403", "404", "409", "422", "503"]) {
+    assert.ok(run.responses[code], `missing response: ${code}`);
+  }
+  assert.equal(schema.components.schemas.ConversationRunRequest.additionalProperties, false);
+});
+
 test("204 响应不带响应体", () => {
   for (const item of Object.values(schema.paths)) {
     for (const operation of Object.values(item ?? {})) {
