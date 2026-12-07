@@ -11,6 +11,7 @@
 8. 返回 run_assistant 的 AgentRunResponse
 """
 
+import asyncio
 import json
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
@@ -137,6 +138,22 @@ class FailingGateway:
         raise RuntimeError("gateway down")
 
 
+class CancellingGateway:
+    """在第 cancel_at 次 generate 时抛出 CancelledError。"""
+
+    def __init__(self, *steps: LLMResponse, cancel_at: int) -> None:
+        self._steps = list(steps)
+        self.cancel_at = cancel_at
+        self.requests: list[LLMRequest] = []
+
+    async def generate(self, request: LLMRequest) -> LLMResponse:
+        self.requests.append(request)
+        if len(self.requests) == self.cancel_at:
+            raise asyncio.CancelledError()
+        index = min(len(self.requests) - 1, len(self._steps) - 1)
+        return self._steps[index]
+
+
 class RecordingUseCaseFactory:
     def __init__(self) -> None:
         self.requests: list[CreateTasksAndScheduleRequest] = []
@@ -162,6 +179,21 @@ class RecordingUseCaseFactory:
                 ),
                 scheduling_state="succeeded",
             )
+
+        yield use_case
+
+
+class CancellingUseCaseFactory:
+    """业务请求已发出，但执行中被取消。"""
+
+    def __init__(self) -> None:
+        self.requests: list[CreateTasksAndScheduleRequest] = []
+
+    @asynccontextmanager
+    async def __call__(self):
+        async def use_case(request: CreateTasksAndScheduleRequest):
+            self.requests.append(request)
+            raise asyncio.CancelledError()
 
         yield use_case
 
@@ -743,3 +775,139 @@ async def test_exception_cleanup_does_not_repeat_agent_or_tools(monkeypatch):
     assert response.status == AgentRunStatus.FAILED
     assert response.business_state == "reported"
     assert response.business_result is not None
+
+
+# ---------------------------------------------------------------------------
+# D.5.3：取消后落库并继续传播 CancelledError
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_cancellation_during_history_read_is_not_attempted():
+    execution = make_execution()
+    factory = ConversationServiceFactory(
+        execution=execution,
+        load_error=asyncio.CancelledError(),
+    )
+    gateway = RecordingGateway(text_reply())
+
+    with pytest.raises(asyncio.CancelledError):
+        await run_orchestration(factory=factory, gateway=gateway)
+
+    assert gateway.requests == []
+    finish_request = factory.services[-1].finish_calls[0][1]
+    assert finish_request.run_status == "failed"
+    assert finish_request.business_state == "not_attempted"
+    assert finish_request.content == "暂时无法处理你的请求，请稍后重试。"
+
+
+@pytest.mark.asyncio
+async def test_cancellation_on_first_inference_is_not_attempted():
+    factory = ConversationServiceFactory(execution=make_execution())
+    gateway = CancellingGateway(cancel_at=1)
+    use_case_factory = RecordingUseCaseFactory()
+
+    with pytest.raises(asyncio.CancelledError):
+        await run_orchestration(
+            factory=factory,
+            gateway=gateway,
+            use_case_factory=use_case_factory,
+        )
+
+    assert len(gateway.requests) == 1
+    assert use_case_factory.requests == []
+    finish_request = factory.services[-1].finish_calls[0][1]
+    assert finish_request.business_state == "not_attempted"
+    assert finish_request.business_result is None
+
+
+@pytest.mark.asyncio
+async def test_cancellation_during_business_request_is_unknown():
+    factory = ConversationServiceFactory(execution=make_execution())
+    gateway = RecordingGateway(tool_call(), text_reply())
+    use_case_factory = CancellingUseCaseFactory()
+
+    with pytest.raises(asyncio.CancelledError):
+        await run_orchestration(
+            factory=factory,
+            gateway=gateway,
+            use_case_factory=use_case_factory,
+        )
+
+    assert len(gateway.requests) == 1
+    assert len(use_case_factory.requests) == 1
+    finish_request = factory.services[-1].finish_calls[0][1]
+    assert finish_request.run_status == "failed"
+    assert finish_request.business_state == "unknown"
+    assert finish_request.business_result is None
+
+
+@pytest.mark.asyncio
+async def test_cancellation_after_business_success_keeps_reported_result():
+    execution = make_execution()
+    factory = ConversationServiceFactory(execution=execution)
+    gateway = CancellingGateway(tool_call(), cancel_at=2)
+    use_case_factory = RecordingUseCaseFactory()
+
+    with pytest.raises(asyncio.CancelledError):
+        await run_orchestration(
+            factory=factory,
+            gateway=gateway,
+            use_case_factory=use_case_factory,
+        )
+
+    assert len(gateway.requests) == 2
+    assert len(use_case_factory.requests) == 1
+    assert use_case_factory.requests[0].commands[0].idempotency_key == uuid5(
+        execution.run_id, "create_tasks:0"
+    )
+    finish_request = factory.services[-1].finish_calls[0][1]
+    assert finish_request.run_status == "failed"
+    assert finish_request.business_state == "reported"
+    assert finish_request.business_result["creations"][0]["state"] == "created"
+
+
+@pytest.mark.asyncio
+async def test_cancellation_still_propagates_after_successful_cleanup():
+    factory = ConversationServiceFactory(execution=make_execution())
+    gateway = CancellingGateway(cancel_at=1)
+
+    with pytest.raises(asyncio.CancelledError):
+        await run_orchestration(factory=factory, gateway=gateway)
+
+    assert len(factory.services[-1].finish_calls) == 1
+
+
+@pytest.mark.asyncio
+async def test_cancellation_still_propagates_when_cleanup_fails():
+    factory = ConversationServiceFactory(
+        execution=make_execution(),
+        finish_error=RuntimeError("persist failed"),
+    )
+    gateway = CancellingGateway(cancel_at=1)
+
+    with pytest.raises(asyncio.CancelledError):
+        await run_orchestration(factory=factory, gateway=gateway)
+
+    assert len(factory.services[-1].finish_calls) == 1
+
+
+@pytest.mark.asyncio
+async def test_normal_finish_failure_does_not_rerun_agent():
+    factory = ConversationServiceFactory(
+        execution=make_execution(),
+        finish_error=RuntimeError("persist failed"),
+    )
+    gateway = RecordingGateway(tool_call(), text_reply("已安排"))
+    use_case_factory = RecordingUseCaseFactory()
+
+    with pytest.raises(RuntimeError, match="persist failed"):
+        await run_orchestration(
+            factory=factory,
+            gateway=gateway,
+            use_case_factory=use_case_factory,
+        )
+
+    assert len(gateway.requests) == 2
+    assert len(use_case_factory.requests) == 1
+    assert len(factory.services[-1].finish_calls) == 1

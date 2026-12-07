@@ -26,7 +26,7 @@ class AgentStopReason(StrEnum):
     INTERNAL_ERROR = "internal_error"
     RUN_TIMEOUT = "run_timeout"
     TOOL_TIMEOUT = "tool_timeout"
-
+    RUN_CANCELLED = "run_cancelled"
 
 
 class AgentRunStats(BaseModel):
