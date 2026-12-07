@@ -8,6 +8,7 @@ import type { ChatMessage, Conversation } from "@/features/chat/types";
 import { getRequestFailure } from "@/lib/api/errors";
 import { Button } from "@/components/ui/button";
 import AiInput from "./ai-input";
+import { ChatMarkdown } from "./chat-markdown";
 
 const CHANGE_EVENT = "dayweave-conversation-change";
 const GUARD_PREFIX = "dayweave:chat:pending:";
@@ -427,7 +428,7 @@ export default function ChatView({
                   <p className="text-xs text-(--dw-muted)">{runLabels[message.run_status] ?? "运行状态待确认"}</p>
                 )}
                 {message.content && (
-                  <p className="leading-[1.7] whitespace-pre-wrap wrap-anywhere">{message.content}</p>
+                  <>{message.role === "assistant" ? <ChatMarkdown content={message.content} /> : <p className="leading-[1.7] whitespace-pre-wrap wrap-anywhere">{message.content}</p>}</>
                 )}
                 {message.role === "assistant" && <BusinessOutcome message={message} />}
               </li>

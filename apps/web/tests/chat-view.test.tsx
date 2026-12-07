@@ -268,3 +268,15 @@ it("创建会话期间发生导航时不会向旧意图自动发送", async () =
   expect(api.sendChat).not.toHaveBeenCalled();
   expect(window.location.search).not.toContain("conversation=");
 });
+
+it("仅将助手消息渲染为 Markdown，用户消息保持原文", async () => {
+  window.history.replaceState(null, "", "/chat?conversation=markdown-view");
+  api.listMessages.mockResolvedValue([
+    message("markdown-user", 1, "user", "**用户原文**"),
+    message("markdown-assistant", 2, "assistant", "## 今日建议\n\n- **先休息**"),
+  ]);
+  render(<ChatView enabled compact />);
+  expect(await screen.findByRole("heading", { name: "今日建议" })).toBeInTheDocument();
+  expect(screen.getByText("先休息").tagName).toBe("STRONG");
+  expect(screen.getByText("**用户原文**").tagName).toBe("P");
+});

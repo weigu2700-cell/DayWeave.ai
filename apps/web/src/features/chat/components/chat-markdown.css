@@ -1,0 +1,163 @@
+.dw-chat-markdown {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.75;
+}
+
+.dw-chat-markdown > :first-child {
+    margin-top: 0;
+}
+
+.dw-chat-markdown > :last-child {
+    margin-bottom: 0;
+}
+
+.dw-chat-markdown p {
+    white-space: pre-line;
+}
+
+.dw-chat-markdown p, .dw-chat-markdown ul, .dw-chat-markdown ol, .dw-chat-markdown blockquote, .dw-chat-markdown .dw-markdown-code, .dw-chat-markdown .dw-markdown-table {
+    margin: .7em 0;
+}
+
+.dw-chat-markdown h1, .dw-chat-markdown h2, .dw-chat-markdown h3, .dw-chat-markdown h4 {
+    margin: 1.1em 0 .45em;
+    font-weight: 650;
+    line-height: 1.4;
+}
+
+.dw-chat-markdown h1 {
+    font-size: 1.25em;
+}
+
+.dw-chat-markdown h2 {
+    font-size: 1.18em;
+}
+
+.dw-chat-markdown h3, .dw-chat-markdown h4 {
+    font-size: 1.07em;
+}
+
+.dw-chat-markdown ul, .dw-chat-markdown ol {
+    padding-inline-start: 1.5em;
+}
+
+.dw-chat-markdown ul {
+    list-style: disc;
+}
+
+.dw-chat-markdown ol {
+    list-style: decimal;
+}
+
+.dw-chat-markdown li {
+    margin-block: .2em;
+}
+
+.dw-chat-markdown .contains-task-list {
+    list-style: none;
+    padding-inline-start: .2em;
+}
+
+.dw-chat-markdown input[type="checkbox"] {
+    margin-inline-end: .5em;
+    accent-color: var(--dw-primary);
+}
+
+.dw-chat-markdown a {
+    color: var(--dw-primary);
+    text-decoration: underline;
+    text-underline-offset: .18em;
+}
+
+.dw-chat-markdown a:focus-visible, .dw-chat-markdown button:focus-visible, .dw-chat-markdown pre:focus-visible, .dw-markdown-table:focus-visible {
+    outline: 2px solid var(--dw-focus);
+    outline-offset: 2px;
+}
+
+.dw-chat-markdown blockquote {
+    border-inline-start: 3px solid var(--dw-line);
+    padding-inline-start: 1em;
+    color: var(--dw-muted);
+}
+
+.dw-chat-markdown :not(pre) > code {
+    background: var(--dw-action-soft);
+    padding: .12em .3em;
+    border-radius: .3em;
+    font-size: .9em;
+}
+
+.dw-markdown-code, .dw-markdown-table {
+    max-width: 100%;
+    border: 1px solid var(--dw-line);
+    border-radius: var(--dw-control-radius);
+}
+
+.dw-markdown-code-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .35rem .7rem;
+    border-bottom: 1px solid var(--dw-line);
+    color: var(--dw-muted);
+    font-size: .8rem;
+}
+
+.dw-markdown-code-toolbar button {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    min-height: 2rem;
+    padding: .1rem .4rem;
+    border-radius: .35rem;
+    color: var(--dw-ink);
+}
+
+.dw-markdown-code-toolbar button:hover {
+    background: var(--dw-action-soft);
+}
+
+.dw-markdown-code pre {
+    overflow-x: auto;
+    padding: .8rem;
+    font-size: .9em;
+    line-height: 1.6;
+}
+
+.dw-markdown-code > p {
+    padding: 0 .8rem .5rem;
+    font-size: .8rem;
+    color: var(--dw-muted);
+}
+
+.dw-markdown-table {
+    overflow-x: auto;
+}
+
+.dw-markdown-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .93em;
+}
+
+.dw-markdown-table th, .dw-markdown-table td {
+    padding: .55em .75em;
+    text-align: start;
+    vertical-align: top;
+    border-bottom: 1px solid var(--dw-line);
+}
+
+.dw-markdown-table th {
+    font-weight: 650;
+    background: var(--dw-action-soft);
+}
+
+.dw-markdown-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.dw-markdown-image {
+    color: var(--dw-muted);
+}
