@@ -1,4 +1,10 @@
-export type ChatMessage = { role: "user" | "assistant"; content: string };
+import type { components } from "@dayweave/api-client/schema";
+
+export type Conversation = components["schemas"]["ConversationList"];
+
+export type ChatMessage = components["schemas"]["MessageRead"];
+
+export type ConversationRunRequest = components["schemas"]["ConversationRunRequest"];
 
 export const maxMessageLength = 2000;
 

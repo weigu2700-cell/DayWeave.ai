@@ -8,12 +8,13 @@ type Props = {
   draft: string;
   enabled: boolean;
   pending: boolean;
+  blocked?: boolean;
   onChange: (value: string) => void;
   onSend: () => void;
   onStop: () => void;
 };
 
-export default function AiInput({ draft, enabled, pending, onChange, onSend, onStop }: Props) {
+export default function AiInput({ draft, enabled, pending, blocked = false, onChange, onSend, onStop }: Props) {
   return (
     <form
       className="flex items-end gap-2.5 rounded-(--dw-radius) border border-(--dw-line) bg-(--dw-surface) p-2.5 shadow-(--dw-shadow)"
@@ -57,7 +58,7 @@ export default function AiInput({ draft, enabled, pending, onChange, onSend, onS
           type="submit"
           size="icon"
           className="size-11 shrink-0 bg-(--dw-primary) text-primary-foreground hover:bg-(--dw-primary)/90"
-          disabled={!enabled || !draft.trim()}
+          disabled={!enabled || blocked || !draft.trim()}
           aria-label="发送消息"
         >
           <ArrowUp aria-hidden="true" />

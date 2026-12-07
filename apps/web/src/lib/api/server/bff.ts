@@ -31,7 +31,7 @@ export function bffFailure(error: unknown, signal: AbortSignal) {
 export async function proxyBackend(
   request: Request,
   path: string,
-  { forwardBody = true, forwardIdempotencyKey = false } = {},
+  { forwardBody = true, forwardIdempotencyKey = false, timeoutMs }: { forwardBody?: boolean; forwardIdempotencyKey?: boolean; timeoutMs?: number } = {},
 ) {
   const accessError = bffAccessError(request);
   if (accessError) return accessError;
@@ -54,7 +54,7 @@ export async function proxyBackend(
   }
 
   try {
-    const upstream = await backendFetch(path, { method: request.method, headers, body, signal: request.signal });
+    const upstream = await backendFetch(path, { method: request.method, headers, body, signal: request.signal, timeoutMs });
 
     const responseHeaders = new Headers({ "Cache-Control": "no-store" });
     for (const name of ["Content-Type", "Retry-After", "WWW-Authenticate"]) {

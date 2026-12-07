@@ -52,8 +52,8 @@ export function postJSON<TResponse>(
   return requestJSON<TResponse>(path, "POST", body, signal, headers);
 }
 
-export function getJSON<TResponse>(path: string): Promise<TResponse> {
-  return requestJSON<TResponse>(path, "GET");
+export function getJSON<TResponse>(path: string, signal?: AbortSignal): Promise<TResponse> {
+  return requestJSON<TResponse>(path, "GET", undefined, signal);
 }
 
 export function patchJSON<TResponse>(path: string, body: unknown): Promise<TResponse> {
