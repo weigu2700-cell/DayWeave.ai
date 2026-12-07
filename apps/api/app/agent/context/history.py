@@ -99,7 +99,10 @@ class ContextHistory:
             *,
             additional_items: int = 0,
     ) -> None:
-        ...
+        if additional_items < 0:
+            raise ContextIntegrityError(
+                "对话上下文长度必须大于等于0"
+            )
         history_count = len(self._history) + additional_items
         if history_count > max_items:
             raise ContextCapacityExceededError(

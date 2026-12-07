@@ -200,4 +200,34 @@ class ConversationService(ConversationProtocol):
 
             await self.session.flush()
 
+    async def load_run_history(
+            self,
+            *,
+            execution: BeginRunResult,
+            limit: int,
+    ) -> list[Message]:
+
+        if limit <= 0:
+            raise ValueError("limit 必须大于 0")
+
+        async with self.session.begin():
+            conversation = await self.repository.get_by_id(
+                execution.conversation_id,
+                execution.user_id,
+            )
+
+            if conversation is None:
+                raise ConversationNotFoundError(
+                    "未找到对应对话"
+                )
+
+            messages = await self.message_repository.list_recent_messages(
+                conversation_id=execution.conversation_id,
+                before_sequence=execution.user_message_sequence,
+                limit=limit
+            )
+
+            return messages
+
+
 

@@ -1,3 +1,4 @@
+from app.modules.conversations.model.message import Message
 from app.modules.conversations.application.models import BeginRunResult, FinishRunRequest
 from typing import Protocol
 from uuid import UUID
@@ -53,4 +54,12 @@ class ConversationProtocol(Protocol):
             execution: BeginRunResult,
             request: FinishRunRequest,
     ) -> None:
+        ...
+
+    async def load_run_history(
+            self,
+            *,
+            execution: BeginRunResult,
+            limit: int,
+    ) -> list[Message]:
         ...

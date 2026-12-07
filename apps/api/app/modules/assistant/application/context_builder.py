@@ -13,6 +13,8 @@ _RUN_STATUS_HINTS = {
     "failed": "运行失败",
 }
 
+_FINISHED_RUN_STATUSES = frozenset(_RUN_STATUS_HINTS)
+
 
 def _has_business_info(message: Message) -> bool:
     return (
@@ -71,3 +73,41 @@ def build_conversation_history(
         )
 
     return conversation_history
+
+def _is_complete_turn(user: Message, assistant: Message) -> bool:
+    if user.role != "user" or assistant.role != "assistant":
+        return False
+    if user.run_id is None or user.run_id != assistant.run_id:
+        return False
+    if assistant.sequence != user.sequence + 1:
+        return False
+    if user.content is None or not user.content.strip():
+        return False
+    return assistant.run_status in _FINISHED_RUN_STATUSES
+
+
+def select_complete_turns(
+    messages: Sequence[Message],
+    *,
+    max_turns: int,
+) -> list[Message]:
+    if max_turns <= 0:
+        return []
+
+    turns: list[tuple[Message, Message]] = []
+    index = 0
+    while index < len(messages) - 1:
+        user = messages[index]
+        assistant = messages[index + 1]
+        if _is_complete_turn(user, assistant):
+            turns.append((user, assistant))
+            index += 2
+        else:
+            index += 1
+
+    selected = turns[-max_turns:]
+    return [
+        message
+        for user, assistant in selected
+        for message in (user, assistant)
+    ]

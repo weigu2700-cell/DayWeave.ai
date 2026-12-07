@@ -1,6 +1,9 @@
+from uuid import uuid4
+
 from app.agent.protocol import LLMMessage
 from app.modules.assistant.application.context_builder import (
     build_conversation_history,
+    select_complete_turns,
 )
 from app.modules.conversations.model.conversation import Conversation  # noqa: F401
 from app.modules.conversations.model.message import Message
@@ -14,6 +17,8 @@ def make_message(
     stop_reason: str | None = None,
     business_state: str | None = None,
     business_result: dict | None = None,
+    run_id=None,
+    sequence: int = 0,
 ) -> Message:
     return Message(
         role=role,
@@ -22,6 +27,32 @@ def make_message(
         stop_reason=stop_reason,
         business_state=business_state,
         business_result=business_result,
+        run_id=run_id,
+        sequence=sequence,
+    )
+
+
+def make_turn(
+    sequence: int,
+    *,
+    run_id=None,
+    user_content: str | None = "提问",
+    assistant_content: str | None = "回答",
+    assistant_status: str | None = "completed",
+) -> tuple[Message, Message]:
+    run_id = run_id if run_id is not None else uuid4()
+    return (
+        make_message(
+            role="user", content=user_content, run_id=run_id,
+            sequence=sequence,
+        ),
+        make_message(
+            role="assistant",
+            content=assistant_content,
+            run_status=assistant_status,
+            run_id=run_id,
+            sequence=sequence + 1,
+        ),
     )
 
 
@@ -165,3 +196,117 @@ def test_mixed_messages_keep_order_and_do_not_mutate_input():
         )
         for message in messages
     ] == original
+
+
+# ---------------------------------------------------------------------------
+# select_complete_turns：有效完整轮次
+# ---------------------------------------------------------------------------
+
+
+def test_select_complete_turns_returns_valid_turn_in_order():
+    user, assistant = make_turn(1)
+
+    assert select_complete_turns([user, assistant], max_turns=5) == [
+        user, assistant,
+    ]
+
+
+def test_select_complete_turns_limits_to_most_recent_turns():
+    first = make_turn(1)
+    second = make_turn(3)
+    third = make_turn(5)
+
+    result = select_complete_turns(
+        [*first, *second, *third], max_turns=2
+    )
+
+    assert result == [*second, *third]
+
+
+def test_select_complete_turns_rejects_wrong_role_order():
+    run_id = uuid4()
+    assistant_first = make_message(
+        role="assistant", content="回答", run_status="completed",
+        run_id=run_id, sequence=1,
+    )
+    user_second = make_message(
+        role="user", content="提问", run_id=run_id, sequence=2
+    )
+    assert select_complete_turns(
+        [assistant_first, user_second], max_turns=5
+    ) == []
+
+    user, _ = make_turn(1, run_id=run_id)
+    another_user = make_message(
+        role="user", content="另一个提问", run_id=run_id, sequence=2
+    )
+    assert select_complete_turns([user, another_user], max_turns=5) == []
+
+
+def test_select_complete_turns_rejects_missing_or_mismatched_run_id():
+    missing_user = make_message(
+        role="user", content="提问", run_id=None, sequence=1
+    )
+    missing_assistant = make_message(
+        role="assistant", content="回答", run_status="completed",
+        run_id=None, sequence=2,
+    )
+    assert select_complete_turns(
+        [missing_user, missing_assistant], max_turns=5
+    ) == []
+
+    user, _ = make_turn(1)
+    mismatched = make_message(
+        role="assistant", content="回答", run_status="completed",
+        run_id=uuid4(), sequence=2,
+    )
+    assert select_complete_turns([user, mismatched], max_turns=5) == []
+
+
+def test_select_complete_turns_rejects_non_consecutive_sequence():
+    user, _ = make_turn(1)
+    assistant = make_message(
+        role="assistant", content="回答", run_status="completed",
+        run_id=user.run_id, sequence=3,
+    )
+
+    assert select_complete_turns([user, assistant], max_turns=5) == []
+
+
+def test_select_complete_turns_rejects_blank_user_content():
+    for content in (None, "", "  \n\t"):
+        turn = make_turn(1, user_content=content)
+        assert select_complete_turns(list(turn), max_turns=5) == []
+
+
+def test_select_complete_turns_accepts_finished_statuses():
+    for status in ("completed", "stopped", "failed"):
+        turn = make_turn(1, assistant_status=status)
+        assert select_complete_turns(list(turn), max_turns=5) == list(turn)
+
+
+def test_select_complete_turns_rejects_unfinished_status():
+    for status in (None, "pending"):
+        turn = make_turn(1, assistant_status=status)
+        assert select_complete_turns(list(turn), max_turns=5) == []
+
+
+def test_select_complete_turns_allows_empty_assistant_content():
+    for content in (None, "", "  \n\t"):
+        turn = make_turn(1, assistant_content=content)
+        assert select_complete_turns(list(turn), max_turns=5) == list(turn)
+
+
+def test_select_complete_turns_skips_invalid_messages_between_turns():
+    valid = make_turn(1)
+    orphan = make_message(
+        role="assistant", content="孤立消息", run_status="completed",
+        run_id=uuid4(), sequence=3,
+    )
+    later = make_turn(4)
+
+    result = select_complete_turns(
+        [*valid, orphan, *later], max_turns=5
+    )
+
+    assert result == [*valid, *later]
