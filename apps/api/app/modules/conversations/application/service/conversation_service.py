@@ -109,10 +109,7 @@ class ConversationService(ConversationProtocol):
             )
 
             if conversation is None:
-                raise ConversationNotFoundError(
-                    404,
-                    "对话不存在"
-                )
+                raise ConversationNotFoundError("对话不存在")
 
             has_pending_run = await self.message_repository.has_pending_run(
                 conversation.id,
@@ -177,10 +174,7 @@ class ConversationService(ConversationProtocol):
             )
 
             if conversation is None:
-                raise ConversationNotFoundError(
-                    404,
-                    "未找到对话"
-                )
+                raise ConversationNotFoundError("未找到对话")
 
             result = await self.message_repository.finish_pending_message(
                 conversation_id=conversation.id,
@@ -207,8 +201,8 @@ class ConversationService(ConversationProtocol):
             limit: int,
     ) -> list[Message]:
 
-        if limit <= 0:
-            raise ValueError("limit 必须大于 0")
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit <= 0:
+            raise ValueError("limit 必须是正整数")
 
         async with self.session.begin():
             conversation = await self.repository.get_by_id(

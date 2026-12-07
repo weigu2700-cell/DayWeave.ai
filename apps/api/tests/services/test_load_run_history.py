@@ -11,6 +11,7 @@
 """
 
 from uuid import UUID, uuid4
+from typing import Any
 
 import pytest
 
@@ -264,7 +265,7 @@ async def test_load_run_history_rejects_cross_user_read(session_factory):
 
     async with session_factory() as session:
         service = ConversationService(session)
-        with pytest.raises(ConversationNotFoundError):
+        with pytest.raises(ConversationNotFoundError) as exc_info:
             await service.load_run_history(
                 execution=make_execution(
                     conversation_id=conversation_id,
@@ -272,6 +273,7 @@ async def test_load_run_history_rejects_cross_user_read(session_factory):
                 ),
                 limit=10,
             )
+        assert exc_info.value.args == ("未找到对应对话",)
 
 
 # ---------------------------------------------------------------------------
@@ -280,10 +282,10 @@ async def test_load_run_history_rejects_cross_user_read(session_factory):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("limit", [0, -1, -5])
+@pytest.mark.parametrize("limit", [0, -1, -5, 1.0, 1.5, True, False, "2", None])
 async def test_load_run_history_rejects_invalid_limit(
     session_factory,
-    limit: int,
+    limit: Any,
 ):
     user_id = uuid4()
     conversation_id = uuid4()
@@ -292,7 +294,7 @@ async def test_load_run_history_rejects_invalid_limit(
 
     async with session_factory() as session:
         service = ConversationService(session)
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="limit 必须是正整数"):
             await service.load_run_history(
                 execution=make_execution(
                     conversation_id=conversation_id,
@@ -301,6 +303,7 @@ async def test_load_run_history_rejects_invalid_limit(
                 ),
                 limit=limit,
             )
+        assert not session.in_transaction()
 
 
 # ---------------------------------------------------------------------------

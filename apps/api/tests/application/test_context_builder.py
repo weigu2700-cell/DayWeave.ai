@@ -1,5 +1,7 @@
 from uuid import uuid4
 
+import pytest
+
 from app.agent.protocol import LLMMessage
 from app.modules.assistant.application.context_builder import (
     build_conversation_history,
@@ -201,6 +203,16 @@ def test_mixed_messages_keep_order_and_do_not_mutate_input():
 # ---------------------------------------------------------------------------
 # select_complete_turns：有效完整轮次
 # ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("max_turns", [0, -1, -5])
+@pytest.mark.parametrize("has_messages", [False, True])
+def test_select_complete_turns_rejects_non_positive_max_turns(
+    max_turns: int, has_messages: bool,
+):
+    messages = list(make_turn(1)) if has_messages else []
+    with pytest.raises(ValueError, match="max_turns 必须大于 0"):
+        select_complete_turns(messages, max_turns=max_turns)
 
 
 def test_select_complete_turns_returns_valid_turn_in_order():

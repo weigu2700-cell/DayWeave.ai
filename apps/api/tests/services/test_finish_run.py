@@ -290,9 +290,10 @@ async def test_finish_run_rejects_cross_user_operation(session_factory):
     execution = await start_run(session_factory, conversation_id, user_id)
     foreign_execution = replace(execution, user_id=uuid4())
 
-    with pytest.raises(ConversationNotFoundError):
+    with pytest.raises(ConversationNotFoundError) as exc_info:
         await finish(session_factory, foreign_execution, make_request())
 
+    assert exc_info.value.args == ("未找到对话",)
     message = await get_message(
         session_factory, execution.assistant_message_id
     )

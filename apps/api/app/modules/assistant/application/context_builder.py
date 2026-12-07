@@ -92,7 +92,7 @@ def select_complete_turns(
     max_turns: int,
 ) -> list[Message]:
     if max_turns <= 0:
-        return []
+        raise ValueError("max_turns 必须大于 0")
 
     turns: list[tuple[Message, Message]] = []
     index = 0

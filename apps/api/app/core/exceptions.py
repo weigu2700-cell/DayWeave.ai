@@ -27,7 +27,7 @@ class RateLimitExceededError(Exception):
     """登录请求过于频繁，已触发固定窗口限流。"""
 
 class ConversationNotFoundError(Exception):
-    ...
+    """会话不存在或当前用户无权访问。"""
 
 class ConversationBusyError(Exception):
     ...

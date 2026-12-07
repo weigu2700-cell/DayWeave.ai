@@ -216,13 +216,14 @@ async def test_begin_run_rejects_cross_user_access(session_factory):
 
     async with session_factory() as session:
         service = ConversationService(session)
-        with pytest.raises(ConversationNotFoundError):
+        with pytest.raises(ConversationNotFoundError) as exc_info:
             await service.begin_run(
                 conversation_id=conversation_id,
                 user_id=intruder_id,
                 content="越权请求",
             )
 
+    assert exc_info.value.args == ("对话不存在",)
     assert await count_messages(session_factory, conversation_id) == 0
 
 
