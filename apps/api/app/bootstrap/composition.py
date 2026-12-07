@@ -1,3 +1,4 @@
+from app.modules.conversations.application.service.conversation_service import ConversationService
 from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 
@@ -71,6 +72,10 @@ def build_planning_service(session: AsyncSession) -> PlanningService:
         blocks=TaskTimeBlockRepository(session),
     )
 
+def build_conversation_service(session: AsyncSession) -> ConversationService:
+    return ConversationService(
+        session,
+    )
 
 def build_agenda_service(session: AsyncSession) -> AgendaService:
     return AgendaService(AgendaRepository(session))
@@ -78,7 +83,10 @@ def build_agenda_service(session: AsyncSession) -> AgendaService:
 
 @asynccontextmanager
 async def open_task_reader(
-    session_factory: Callable[[], AbstractAsyncContextManager[AsyncSession]],
+    session_factory: Callable[
+        [],
+        AbstractAsyncContextManager[AsyncSession]
+    ],
 ) -> AsyncIterator[TaskReader]:
     # Agent 每次调用独立打开 Session，并在返回工具结果前关闭。
     async with session_factory() as session:
@@ -87,9 +95,20 @@ async def open_task_reader(
 @asynccontextmanager
 async def open_create_tasks_and_schedule(
     session_factory: Callable[
-        [], AbstractAsyncContextManager[AsyncSession]
+        [],
+        AbstractAsyncContextManager[AsyncSession]
     ],
 ) -> AsyncIterator[CreateTasksAndSchedule]:
 
     async with session_factory() as session:
         yield build_create_tasks_and_schedule(session)
+
+@asynccontextmanager
+async def open_conversation_service(
+        session_factory: Callable[
+            [],
+            AbstractAsyncContextManager[AsyncSession]
+        ],
+) -> AsyncIterator[ConversationService]:
+    async with session_factory() as session:
+        yield build_conversation_service(session)
