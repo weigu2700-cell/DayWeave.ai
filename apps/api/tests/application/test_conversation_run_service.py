@@ -20,6 +20,7 @@ import pytest
 
 from app.agent.protocol import LLMFunctionCall, LLMMessage, LLMRequest, LLMResponse
 from app.agent.runtime.models import AgentRunStatus, AgentStopReason
+from app.modules.assistant.application.service import conversation_run_service
 from app.modules.assistant.application.service.conversation_run_service import (
     _MAX_HISTORY_MESSAGES,
     _MAX_HISTORY_TURNS,
@@ -170,23 +171,35 @@ class FakeConversationService:
         *,
         execution: BeginRunResult,
         history: list[Message],
+        begin_error: Exception | None = None,
+        load_error: Exception | None = None,
+        finish_error: Exception | None = None,
     ) -> None:
         self.execution = execution
         self.history = history
+        self.begin_error = begin_error
+        self.load_error = load_error
+        self.finish_error = finish_error
         self.begin_calls: list[tuple] = []
         self.load_calls: list[tuple] = []
         self.finish_calls: list[tuple] = []
 
     async def begin_run(self, *, conversation_id, user_id, content):
         self.begin_calls.append((conversation_id, user_id, content))
+        if self.begin_error is not None:
+            raise self.begin_error
         return self.execution
 
     async def load_run_history(self, *, execution, limit):
         self.load_calls.append((execution, limit))
+        if self.load_error is not None:
+            raise self.load_error
         return self.history
 
     async def finish_run(self, *, execution, request):
         self.finish_calls.append((execution, request))
+        if self.finish_error is not None:
+            raise self.finish_error
 
 
 class ConversationServiceFactory:
@@ -197,9 +210,15 @@ class ConversationServiceFactory:
         *,
         execution: BeginRunResult,
         history: list[Message] | None = None,
+        begin_error: Exception | None = None,
+        load_error: Exception | None = None,
+        finish_error: Exception | None = None,
     ) -> None:
         self.execution = execution
         self.history = history or []
+        self.begin_error = begin_error
+        self.load_error = load_error
+        self.finish_error = finish_error
         self.services: list[FakeConversationService] = []
 
     @asynccontextmanager
@@ -207,6 +226,9 @@ class ConversationServiceFactory:
         service = FakeConversationService(
             execution=self.execution,
             history=self.history,
+            begin_error=self.begin_error,
+            load_error=self.load_error,
+            finish_error=self.finish_error,
         )
         self.services.append(service)
         yield service
@@ -418,3 +440,116 @@ async def test_failed_run_still_finishes_pending_message():
     assert finish_request.content is None
     assert finish_request.run_status == "failed"
     assert finish_request.stop_reason == "internal_error"
+
+
+# ---------------------------------------------------------------------------
+# D.5.1：上下文准备失败时的编排边界
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_begin_run_failure_never_calls_finish_run():
+    factory = ConversationServiceFactory(
+        execution=make_execution(),
+        begin_error=RuntimeError("begin failed"),
+    )
+    gateway = RecordingGateway(text_reply())
+
+    with pytest.raises(RuntimeError, match="begin failed"):
+        await run_orchestration(factory=factory, gateway=gateway)
+
+    # begin_run 在异常处理范围之外，失败后不会进入 finish_run
+    assert len(factory.services) == 1
+    assert len(factory.services[0].begin_calls) == 1
+    assert all(service.finish_calls == [] for service in factory.services)
+    assert all(service.load_calls == [] for service in factory.services)
+    assert gateway.requests == []
+
+
+@pytest.mark.asyncio
+async def test_load_history_failure_saves_failed_without_calling_gateway():
+    execution = make_execution()
+    factory = ConversationServiceFactory(
+        execution=execution,
+        load_error=RuntimeError("history db down"),
+    )
+    gateway = RecordingGateway(text_reply())
+
+    response = await run_orchestration(factory=factory, gateway=gateway)
+
+    # Gateway 未被调用，且失败状态已通过 finish_run 落库
+    assert gateway.requests == []
+    assert response.status == AgentRunStatus.FAILED
+    assert response.stop_reason == AgentStopReason.INTERNAL_ERROR
+    assert response.text is None
+    finish_request = factory.services[-1].finish_calls[0][1]
+    assert finish_request.run_status == "failed"
+    assert finish_request.stop_reason == "internal_error"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "target",
+    ["select_complete_turns", "build_conversation_history"],
+)
+async def test_context_preparation_failure_saves_failed(monkeypatch, target):
+    execution = make_execution()
+    factory = ConversationServiceFactory(execution=execution)
+    gateway = RecordingGateway(text_reply())
+
+    def boom(*args, **kwargs):
+        raise RuntimeError(f"{target} failed")
+
+    monkeypatch.setattr(conversation_run_service, target, boom)
+
+    response = await run_orchestration(factory=factory, gateway=gateway)
+
+    assert gateway.requests == []
+    assert response.status == AgentRunStatus.FAILED
+    finish_request = factory.services[-1].finish_calls[0][1]
+    assert finish_request.run_status == "failed"
+
+
+@pytest.mark.asyncio
+async def test_failed_response_keeps_original_run_id():
+    execution = make_execution()
+    factory = ConversationServiceFactory(
+        execution=execution,
+        load_error=RuntimeError("history db down"),
+    )
+    gateway = RecordingGateway(text_reply())
+
+    response = await run_orchestration(factory=factory, gateway=gateway)
+
+    assert response.run_id == execution.run_id
+    assert factory.services[-1].finish_calls[0][0].run_id == execution.run_id
+
+
+@pytest.mark.asyncio
+async def test_failed_response_business_state_is_not_attempted():
+    factory = ConversationServiceFactory(
+        execution=make_execution(),
+        load_error=RuntimeError("history db down"),
+    )
+    gateway = RecordingGateway(text_reply())
+
+    response = await run_orchestration(factory=factory, gateway=gateway)
+
+    assert response.business_state == "not_attempted"
+    assert response.business_result is None
+    finish_request = factory.services[-1].finish_calls[0][1]
+    assert finish_request.business_state == "not_attempted"
+
+
+@pytest.mark.asyncio
+async def test_finish_run_failure_does_not_return_success_response():
+    factory = ConversationServiceFactory(
+        execution=make_execution(),
+        finish_error=RuntimeError("persist failed"),
+    )
+    gateway = RecordingGateway(text_reply("本轮回答"))
+
+    with pytest.raises(RuntimeError, match="persist failed"):
+        await run_orchestration(factory=factory, gateway=gateway)
+
+    assert factory.services[-1].finish_calls

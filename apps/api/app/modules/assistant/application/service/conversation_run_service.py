@@ -1,8 +1,10 @@
+import logging
 from collections.abc import Callable
 from contextlib import AbstractAsyncContextManager
 from uuid import UUID
 
 from app.agent.gateway.protocol import LLMGateway
+from app.agent.runtime.models import AgentRunStatus, AgentStopReason
 from app.modules.assistant.application.context_builder import (
     build_conversation_history,
     select_complete_turns,
@@ -20,9 +22,10 @@ from app.modules.planning.application.service.create_tasks_and_schedule import (
     CreateTasksAndSchedule,
 )
 
-# 一次载入足够多的近期消息，再从中挑选完整的对话轮次。
 _MAX_HISTORY_MESSAGES = 40
 _MAX_HISTORY_TURNS = 10
+
+logger = logging.getLogger(__name__)
 
 
 async def run_conversation_assistant(
@@ -46,27 +49,41 @@ async def run_conversation_assistant(
             content=data.message,
         )
 
-    async with conversation_service_factory() as conversation_service:
-        messages = await conversation_service.load_run_history(
-            execution=execution,
-            limit=_MAX_HISTORY_MESSAGES,
+    try:
+        async with conversation_service_factory() as conversation_service:
+            messages = await conversation_service.load_run_history(
+                execution=execution,
+                limit=_MAX_HISTORY_MESSAGES,
+            )
+
+        selected_turns = select_complete_turns(
+            messages,
+            max_turns=_MAX_HISTORY_TURNS,
         )
 
-    selected_turns = select_complete_turns(
-        messages,
-        max_turns=_MAX_HISTORY_TURNS,
-    )
-
-    conversation_history = build_conversation_history(selected_turns)
-
-    response = await run_assistant(
-        data,
-        user_id,
-        gateway,
-        use_case_factory,
-        run_id=execution.run_id,
-        conversation_history=conversation_history,
-    )
+        conversation_history = build_conversation_history(selected_turns)
+    except Exception:
+        logger.exception(
+            "读取历史消息或构建对话上下文失败，run_id=%s",
+            execution.run_id,
+        )
+        response = AgentRunResponse(
+            run_id=execution.run_id,
+            status=AgentRunStatus.FAILED,
+            stop_reason=AgentStopReason.INTERNAL_ERROR,
+            text="暂时无法处理你的请求，请稍后重试。",
+            business_state="not_attempted",
+            business_result=None,
+        )
+    else:
+        response = await run_assistant(
+            data,
+            user_id,
+            gateway,
+            use_case_factory,
+            run_id=execution.run_id,
+            conversation_history=conversation_history,
+        )
 
     finish_request = FinishRunRequest(
         content=response.text,
